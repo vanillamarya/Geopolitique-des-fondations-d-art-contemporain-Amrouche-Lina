@@ -404,6 +404,114 @@
     .header-actions, .tabs { display: none !important; }
     aside.sidebar { width: 320px; }
   }
+  /* ===== Adaptation tablettes ===== */
+@media (max-width: 1024px) {
+  aside.sidebar {
+    width: 320px;
+  }
+
+  .workspace {
+    height: calc(100vh - 110px);
+  }
+
+  .title-block h1 {
+    font-size: 1.2rem;
+  }
+
+  .title-block p {
+    font-size: 0.7rem;
+  }
+}
+
+/* ===== Adaptation téléphones ===== */
+@media (max-width: 768px) {
+  body {
+    overflow: auto;
+  }
+
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .workspace {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 150px);
+  }
+
+  aside.sidebar {
+    width: 100%;
+    max-width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    max-height: 60vh;
+    order: 2;
+  }
+
+  #map {
+    width: 100%;
+    min-height: 55vh;
+    order: 1;
+  }
+
+  .title-block h1 {
+    font-size: 1.05rem;
+  }
+
+  .title-block p {
+    font-size: 0.68rem;
+  }
+
+  .stats-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .tab {
+    font-size: 0.68rem;
+    padding: 10px 4px;
+  }
+
+  .tab-content {
+    font-size: 0.86rem;
+  }
+
+  button.btn {
+    font-size: 0.72rem;
+    padding: 7px 9px;
+  }
+}
+
+/* ===== Très petits téléphones ===== */
+@media (max-width: 420px) {
+  .title-block h1 {
+    font-size: 0.95rem;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  button.btn {
+    font-size: 0.68rem;
+    padding: 6px 7px;
+  }
+
+  aside.sidebar {
+    max-height: 65vh;
+  }
+
+  #map {
+    min-height: 48vh;
+  }
+}
 </style>
 </head>
 <body>
