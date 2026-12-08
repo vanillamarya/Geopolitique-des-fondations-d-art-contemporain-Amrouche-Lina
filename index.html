@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Géopolitique des fondations d’art contemporain (1934–2026) — Corpus & Carte 2 (Suivre ou contribuer ?)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  .choropleth-control-box {
+    background: #f4f6f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .choropleth-legend {
+    margin-top: 8px;
+    font-size: 0.71rem;
+    color: #334155;
+  }
+  .choropleth-scale {
+    display: flex;
+    height: 9px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 4px 0 3px;
+    border: 1px solid rgba(0,0,0,0.12);
+  }
+  .choropleth-scale span { flex: 1; }
+  .choropleth-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: #64748b;
+  }
+  .choropleth-note {
+    margin-top: 5px;
+    font-size: 0.68rem;
+    line-height: 1.32;
+    color: #475569;
+    background: #ffffff;
+    border-left: 2.5px solid var(--accent);
+    padding: 5px 7px;
+    border-radius: 0 3px 3px 0;
+  }
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.71rem;
+    margin-top: 6px;
+    margin-bottom: 8px;
+  }
+  .mini-table th, .mini-table td {
+    border: 1px solid var(--border);
+    padding: 4px 5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .mini-table th {
+    background: #f1efe9;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .pill-follow {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #1e293b;
+    font-size: 0.66rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .pill-contrib {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.66rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  :root {
+    --bg: #f7f6f2;
+    --panel: #ffffff;
+    --ink: #1a1c1e;
+    --muted: #5a6068;
+    --border: #dcdad3;
+    --accent: #1b365d;
+    --c-pre1990: #1B365D;
+    --c-1990-2009: #2B6CB0;
+    --c-2010-2019: #DD6B20;
+    --c-2020-2026: #C53030;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+  }
+  .title-block h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.42rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .title-block p {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 5px 10px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.btn:hover {
+    border-color: var(--accent);
+    background: #eef2f6;
+  }
+  button.btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .workspace {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 64px);
+    position: relative;
+  }
+  aside.sidebar {
+    width: 390px;
+    max-width: 92vw;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 900;
+    overflow-y: auto;
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: #faf9f6;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab {
+    flex: 1;
+    padding: 9px 6px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--panel);
+  }
+  .tab-content {
+    padding: 14px 16px;
+    display: none;
+    font-size: 0.82rem;
+    line-height: 1.48;
+  }
+  .tab-content.active {
+    display: block;
+  }
+  .section-label {
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 13px 0 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-label:first-child { margin-top: 0; }
+  .mini-reset {
+    font-size: 0.66rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    font-weight: 500;
+  }
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  label.chk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .chk-count {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--muted);
+    background: #f2f1ed;
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .shape-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .line-sample {
+    width: 24px;
+    height: 0;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .search-box {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #faf9f6;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .search-box:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .basemap-select {
+    margin-top: 4px;
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #faf9f6;
+    color: var(--ink);
+  }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat-card {
+    background: #faf9f6;
+    border: 1px solid var(--border);
+    padding: 7px 6px;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .stat-card .lbl {
+    font-size: 0.66rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .callout-box {
+    background: #f4f3ef;
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+  }
+  .callout-box strong {
+    display: block;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .prose-block {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prose-block h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.08rem;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .prose-block p {
+    font-size: 0.8rem;
+    text-align: justify;
+    color: #2b2f36;
+  }
+  .directory-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .dir-item {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #faf9f6;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .dir-item:hover {
+    border-color: var(--accent);
+    background: #eef2f6;
+  }
+  .dir-item .dir-title {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+  .dir-item .dir-meta {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  #map {
+    flex: 1;
+    height: 100%;
+    background: #dde4ea;
+  }
+  .basemap-editorial {
+    filter: grayscale(88%) brightness(1.04) contrast(0.92);
+  }
+  .popup-card h4 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.12rem;
+    margin-bottom: 4px;
+    color: var(--accent);
+  }
+  .popup-card p {
+    font-size: 0.78rem;
+    margin: 2px 0;
+    line-height: 1.35;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 5px;
+  }
+  @media print {
+    .header-actions, .tabs { display: none !important; }
+    aside.sidebar { width: 320px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Géopolitique des fondations d’art contemporain (1934–2026)</h1>
+    <p>306 fiches du corpus (74 entrées territoriales), 30 réseaux &amp; Sources : Alon (2026), Velthuis / Larry’s List, Art Basel &amp; UBS (2026), Banque mondiale, Forbes (2025)</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn active" onclick="zoomPreset('world', this)">Monde</button>
+    <button class="btn" onclick="zoomPreset('europe', this)">Europe rhénane</button>
+    <button class="btn" onclick="zoomPreset('americas', this)">Amériques</button>
+    <button class="btn" onclick="zoomPreset('asia', this)">Asie-Pacifique</button>
+    <button class="btn" onclick="zoomPreset('gulf', this)">Golfe Persique</button>
+    <button class="btn" onclick="zoomPreset('africa', this)">Afrique</button>
+    <button class="btn" onclick="window.print()">Imprimer / PDF</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('legende', this)">Légende &amp; Filtres</div>
+      <div class="tab" onclick="switchTab('repertoire', this)">Répertoire (306)</div>
+      <div class="tab" onclick="switchTab('textes', this)">Analyses</div>
+      <div class="tab" onclick="switchTab('methode', this)">Méthode</div>
+    </div>
+
+    <!-- ONGLET 1 : LEGENDE & FILTRES -->
+    <div id="tab-legende" class="tab-content active">
+      <div class="stats-bar">
+        <div class="stat-card"><div class="num" id="count-points">305</div><div class="lbl">Fondations affichées</div></div>
+        <div class="stat-card"><div class="num" id="count-countries">65</div><div class="lbl">Pays affichés</div></div>
+        <div class="stat-card"><div class="num" id="count-flux">30</div><div class="lbl">Flux actifs</div></div>
+      </div>
+
+      <div class="section-label">
+        <span>Recherche rapide (nom, ville, pays, mécène)</span>
+        <span class="mini-reset" onclick="resetAllFilters()">Tout réinitialiser</span>
+      </div>
+      <input type="text" id="search-input" class="search-box" placeholder="Ex. LVMH, Tokyo, Pinault, Doha, Qatar, Dakar..." oninput="updateMap()">
+
+      <div class="section-label">Fond de carte</div>
+      <select id="basemap-switcher" class="basemap-select" onchange="switchBasemap(this.value)">
+        <option value="osm_gray" selected>OpenStreetMap Éditorial (Gris sobre — recommandé)</option>
+        <option value="osm_std">OpenStreetMap Standard (Couleur)</option>
+        <option value="esri_gray">Esri World Light Gray Canvas (Minimaliste)</option>
+      </select>
+
+      <div class="section-label">Calque géoéconomique</div>
+      <div class="choropleth-control-box">
+        <select id="choropleth-mode" class="basemap-select" style="margin-bottom:0;" onchange="setChoroplethMode(this.value)">
+          <option value="none" selected>Aucun calque pays (points &amp; flux seuls)</option>
+          <option value="gdp">PIB / hab. 2025 (Banque mondiale, $ courants)</option>
+          <option value="art_share">Part marché de l'art 2025 (Art Basel &amp; UBS, %)</option>
+          <option value="billionaires">Milliardaires Forbes 2025 (par citoyenneté)</option>
+        </select>
+        <div id="choropleth-status" style="font-size:0.68rem; color:#64748b; margin-top:5px;">Cliquez sur un pays lorsque le calque est actif pour afficher sa fiche croisée.</div>
+        <div id="choropleth-legend" class="choropleth-legend" style="display:none;"></div>
+      </div>
+
+
+      <div class="section-label">1. Période d’ouverture du lieu (Couleur)</div>
+      <div class="filter-group" id="filter-period">
+        <label class="chk"><input type="checkbox" value="Avant 1990" checked onchange="updateMap()"><span class="swatch" style="background:#1B365D"></span> Pionniers (Avant 1990) <span class="chk-count" id="cnt-p-pre">42</span></label>
+        <label class="chk"><input type="checkbox" value="1990-2009" checked onchange="updateMap()"><span class="swatch" style="background:#2B6CB0"></span> Première mondialisation (1990–2009) <span class="chk-count" id="cnt-p-90">131</span></label>
+        <label class="chk"><input type="checkbox" value="2010-2019" checked onchange="updateMap()"><span class="swatch" style="background:#DD6B20"></span> Boom contemporain (2010–2019) <span class="chk-count" id="cnt-p-10">112</span></label>
+        <label class="chk"><input type="checkbox" value="2020-2026" checked onchange="updateMap()"><span class="swatch" style="background:#C53030"></span> Dernière génération (2020–2026) <span class="chk-count" id="cnt-p-20">20</span></label>
+      </div>
+
+      <div class="section-label">2. Origine du capital / Statut (Forme)</div>
+      <div class="filter-group" id="filter-sector">
+        <label class="chk">
+          <input type="checkbox" value="Luxe_Mode" checked onchange="updateMap()">
+          <span class="shape-icon"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#444"/></svg></span>
+          Luxe, mode &amp; distribution <span class="chk-count" id="cnt-s-luxe">23</span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" value="Banque_Finance" checked onchange="updateMap()">
+          <span class="shape-icon"><svg width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" fill="#444"/></svg></span>
+          Banque, finance &amp; assurance <span class="chk-count" id="cnt-s-banque">50</span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" value="Industrie_Energie_Immo" checked onchange="updateMap()">
+          <span class="shape-icon"><svg width="12" height="12"><polygon points="6,1 11,11 1,11" fill="#444"/></svg></span>
+          Industrie, énergie &amp; immobilier <span class="chk-count" id="cnt-s-ind">92</span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" value="Collectionneur_Prive" checked onchange="updateMap()">
+          <span class="shape-icon"><svg width="12" height="12"><polygon points="6,1 11,6 6,11 1,6" fill="#444"/></svg></span>
+          Collectionneur privé / Philanthropie <span class="chk-count" id="cnt-s-coll">63</span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" value="Mixte_Public_Prive" checked onchange="updateMap()">
+          <span class="shape-icon"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#444" stroke-width="2.2"/></svg></span>
+          Financement mixte (public + privé ≤ 40 %) <span class="chk-count" id="cnt-s-mixte">77</span>
+        </label>
+      </div>
+
+      <div class="section-label">3. Rayonnement &amp; Taille du module</div>
+      <div class="filter-group" id="filter-size">
+        <label class="chk"><input type="checkbox" value="Grand" checked onchange="updateMap()"> Grand module (&gt; 5 000 m² ou multi-sites) <span class="chk-count" id="cnt-t-grand">129</span></label>
+        <label class="chk"><input type="checkbox" value="Moyen" checked onchange="updateMap()"> Module moyen (rayonnement national/régional) <span class="chk-count" id="cnt-t-moyen">126</span></label>
+        <label class="chk"><input type="checkbox" value="Petit" checked onchange="updateMap()"> Petit module (espace expérimental / résidence) <span class="chk-count" id="cnt-t-petit">50</span></label>
+      </div>
+
+      <div class="section-label">4. Réseaux internationaux</div>
+      <div class="filter-group" id="filter-flux">
+        <label class="chk"><input type="checkbox" value="Multi_sites" checked onchange="updateMap()"><span class="line-sample" style="border-top: 2.5px solid #1a1c1e;"></span> Implantation multi-sites (même fondateur)</label>
+        <label class="chk"><input type="checkbox" value="Itinerance_prets" checked onchange="updateMap()"><span class="line-sample" style="border-top: 2px solid #b83227;"></span> Exposition itinérante / Prêts d’œuvres →</label>
+        <label class="chk"><input type="checkbox" value="Residences_croisees" checked onchange="updateMap()"><span class="line-sample" style="border-top: 2px dashed #2b6cb0;"></span> Résidences croisées &amp; mobilité →</label>
+        <label class="chk"><input type="checkbox" value="Partenariat_coprod" checked onchange="updateMap()"><span class="line-sample" style="border-top: 2px dotted #2f855a;"></span> Partenariat curatorial / Coproduction</label>
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:#4a5568; margin-top:4px; padding-left:2px;">
+          <span class="shape-icon"><svg width="12" height="12" viewBox="0 0 11 11"><circle cx="5.5" cy="5.5" r="4.1" fill="#ffffff" stroke="#4a5568" stroke-width="1.7"/><circle cx="5.5" cy="5.5" r="1.4" fill="#4a5568"/></svg></span>
+          <span>Lieu partenaire / antenne / résidence (cible de flux)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONGLET 2 : REPERTOIRE INTERACTIF -->
+    <div id="tab-repertoire" class="tab-content">
+      <div class="section-label">
+        <span>Institutions filtrées (<span id="dir-count">306</span>)</span>
+        <span style="font-size:0.68rem; font-weight:400;">Cliquer pour centrer sur la carte</span>
+      </div>
+      <div id="directory-list" class="directory-list"></div>
+    </div>
+
+    <!-- ONGLET 3 : TEXTES & ANALYSES -->
+    <div id="tab-textes" class="tab-content">
+      <div class="callout-box">
+        <strong>Problématique centrale</strong>
+        Comment la géographie mondiale des fondations d’art contemporain et leurs réseaux transnationaux de circulation (prêts, résidences, antennes, expositions itinérantes) traduisent-ils le déplacement des centres de gravité du capital privé (luxe, finance, industrie, extraction) et la recomposition du soft power culturel à l’échelle globale ?
+      </div>
+
+      <div class="prose-block">
+        <h3>Synthèse (305 institutions · 65 pays)</h3>
+        <p>L’élargissement du corpus à <strong>305 fondations et espaces privés ou mixtes</strong> répartis dans <strong>65 pays</strong> confirme et affine les grands équilibres géographiques de la privatisation culturelle contemporaine. Sur le plan chronologique, <strong>43,0 %</strong> des lieux ont ouvert durant la première mondialisation (1990–2009) et <strong>36,7 %</strong> durant le boom contemporain (2010–2019), contre <strong>13,8 %</strong> avant 1990 et <strong>6,6 %</strong> depuis 2020. Sur le plan géoéconomique, les capitaux issus de l’<strong>industrie, de l’énergie et de l’immobilier</strong> arrivent en tête (30,2 %), suivis des structures à <strong>financement mixte</strong> (25,2 %), des <strong>collectionneurs privés / philanthropie pure</strong> (20,7 %), de la <strong>banque et de la finance</strong> (16,4 %) et du secteur <strong>luxe, mode et distribution</strong> (7,5 %).</p>
+      </div>
+
+      <div class="prose-block">
+        <h3>1. Polarisation historique et multipolarisation asiatique</h3>
+        <p>Si l’Europe occidentale (France, Italie, Allemagne, Suisse, Espagne, Royaume-Uni, pays nordiques) et l’Amérique du Nord (États-Unis, Canada) concentrent toujours l’essentiel des institutions historiques et des grands musées de collectionneurs, l’Asie-Pacifique s’affirme comme le principal moteur de croissance récente : le Japon (archipel artistique de Naoshima/Teshima, Tokyo), la Chine (West Bund à Shanghai, Pékin, Foshan), Hong Kong, Taïwan, la Corée du Sud et l’Inde déploient des fondations monumentales portées par les conglomérats immobiliers, technologiques et industriels.</p>
+      </div>
+
+      <div class="prose-block">
+        <h3>2. Moyen-Orient, Afrique et Amérique latine : modèles différenciés</h3>
+        <p>Au Moyen-Orient (Émirats arabes unis, Qatar, Arabie saoudite, Liban, Jordanie), le mécénat s’articule étroitement aux stratégies de diplomatie culturelle des États et aux grands conglomérats familiaux (Sharjah, Barjeel, Art Jameel, Mathaf). En Afrique subsaharienne et au Maghreb (Afrique du Sud, Maroc, Sénégal, Nigéria, Ghana, Madagascar, Kenya), les fondations privées (Zeitz MOCAA, MACAAL, Fondation H, Raw Material Company, SCCA Tamale) jouent un rôle structurant de suppléance face à la faiblesse des infrastructures publiques, en privilégiant l’ancrage local, la formation et les corridors d’échanges Sud-Sud et Nord-Sud.</p>
+      </div>
+
+      <div class="prose-block">
+        <h3>3. Réseaux transnationaux et soft power</h3>
+        <p>Les <strong>30 flux documentés</strong> mettent en lumière quatre mécanismes d’internationalisation : l’implantation multi-sites d’un même fondateur (Pinault à Venise et Paris, Prada, Guggenheim, UCCA, Fondation H), les expositions itinérantes et prêts d’œuvres majeures, les résidences croisées et les coproductions curatoriales reliant les scènes émergentes aux grandes institutions muséales internationales.</p>
+      </div>
+
+      <div class="prose-block" style="border-bottom:none;">
+        <h3>4. « Suivre » les richesses et marchés ou « contribuer » ?</h3>
+        <p>Croiser la géographie des institutions avec les données macroéconomiques (Banque mondiale, <em>NY.GDP.PCAP.CD</em>, 2025), les ventes d’art et d’antiquités (<em>Art Basel &amp; UBS Global Art Market Report 2026</em>, ventes 2025 estimées à <strong>59,6 Mds $</strong>, +4 % sur un an) et les grandes fortunes (<em>Forbes 2025</em>, estimées au 7 mars 2025) montre que l’implantation ne suit pas proportionnellement un indicateur unique. La Chine est le 3<sup>e</sup> marché mondial (<strong>14 %</strong>, 8,5 Mds $) avec un PIB/hab. de <strong>13 862 $</strong>, tandis que le Royaume-Uni est le 2<sup>e</sup> marché (<strong>18 %</strong>, 10,5 Mds $) avec <strong>55</strong> milliardaires contre <strong>171</strong> en Allemagne et <strong>450</strong> en Chine.</p>
+        <p style="margin-top:6px;">D’après le <em>Private Museum Report</em> (Larry’s List &amp; Université d’Amsterdam, 2023 ; 446 musées privés dans 59 pays), les 4 premiers marchés (États-Unis 44 % / 26 Mds $, Royaume-Uni 18 % / 10,5 Mds $, Chine 14 % / 8,5 Mds $, France 8 % / 4,5 Mds $) concentrent <strong>84 %</strong> des ventes mais au plus <strong>26 %</strong> des musées privés. Les États-Unis (902 milliardaires) et la Chine (450) comptent environ <strong>6 musées privés pour 100 milliardaires</strong>, contre <strong>35 à 41</strong> en Allemagne, en Italie et en France.</p>
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Cas / Pays</th>
+              <th>Contexte (« Suivre »)</th>
+              <th>Action (« Contribuer »)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>États-Unis</strong><br>Dia Art Foundation</td>
+              <td><span class="pill-follow">44 % ventes (26 Mds $) · 90 027 $/hab. · 902 mill.</span></td>
+              <td><span class="pill-contrib">Production d’œuvres d’envergure &amp; reconversion industrielle (Dia Beacon, 2003, avec l’État de NY).</span></td>
+            </tr>
+            <tr>
+              <td><strong>Royaume-Uni</strong><br>Saatchi Gallery</td>
+              <td><span class="pill-follow">18 % ventes (10,5 Mds $) · 57 602 $/hab. · 55 mill.</span></td>
+              <td><span class="pill-contrib">Visibilité d’artistes émergents ; passage au statut caritatif enregistré en 2019.</span></td>
+            </tr>
+            <tr>
+              <td><strong>France</strong><br>Fondation Louis Vuitton</td>
+              <td><span class="pill-follow">8 % ventes (4,5 Mds $, +9 %) · 48 986 $/hab. · 52 mill.</span></td>
+              <td><span class="pill-contrib">Mécénat LVMH sur terrain public (convention Ville de Paris de 55 ans dès 2007).</span></td>
+            </tr>
+            <tr>
+              <td><strong>Allemagne</strong><br>Museum Frieder Burda</td>
+              <td><span class="pill-follow">Marché -10 % en 2025 · 60 496 $/hab. · 171 mill.</span></td>
+              <td><span class="pill-contrib">Ouverture d’une collection privée à Baden-Baden, reliée à la Kunsthalle publique.</span></td>
+            </tr>
+            <tr>
+              <td><strong>Suisse &amp; Italie</strong><br>Beyeler &amp; Prada</td>
+              <td><span class="pill-follow">CH : 114 769 $/hab., ventes +13 % · IT : 43 309 $/hab., 74 mill.</span></td>
+              <td><span class="pill-contrib">Transfert en fondation publique (Beyeler) ; programmation pluridisciplinaire &amp; recherche (Prada).</span></td>
+            </tr>
+            <tr>
+              <td><strong>Chine</strong><br>UCCA (Pékin)</td>
+              <td><span class="pill-follow">14 % ventes (8,5 Mds $) · 13 862 $/hab. · 450 mill.</span></td>
+              <td><span class="pill-contrib">Échanges internationaux, puis cession d’UCCA Group à des investisseurs en 2017 (musée, fondation, entités commerciales).</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>Limites méthodologiques :</strong> ces observations documentent des mécanismes d’action et un contexte national, sans prouver de lien causal sur les prix ou les ventes. Le PIB/hab. est une moyenne nationale, les milliardaires sont comptés par citoyenneté (Chine 450 et Hong Kong 66 distingués chez Forbes ; « ND » en Suisse signifie donnée non renseignée, ≤ 55, jamais zéro), et les années diffèrent (2023 pour les musées privés ; 2025 pour PIB, ventes et Forbes).</p>
+      </div>
+    </div>
+
+    <!-- ONGLET 4 : METHODE & SOURCES -->
+    <div id="tab-methode" class="tab-content">
+      <div class="section-label">Critère juridique et économique d’inclusion</div>
+      <p style="font-size:0.8rem; margin-bottom:10px;">Conformément à l’<strong>Avis du Conseil d’État du 16 mars 1993</strong> (n° 354.054), le corpus retient les fondations et musées de collectionneurs 100 % privés ainsi que les structures à gouvernance mixte dont le financement public reste minoritaire (≤ 40 %).</p>
+
+      <div class="section-label">Double datation &amp; vérification</div>
+      <p style="font-size:0.8rem; margin-bottom:10px;">Chaque fiche distingue systématiquement l’<strong>année de création juridique</strong> de la fondation et l’<strong>année d’ouverture du lieu d’exposition</strong> au public, permettant de mesurer le décalage entre constitution patrimoniale et projection architecturale.</p>
+
+      <div class="section-label">Références principales</div>
+      <ul style="font-size:0.78rem; padding-left:16px; color:#2b2f36;">
+        <li style="margin-bottom:6px;"><strong>Alon, Noam (2026)</strong>, <em>Les centres d’art à travers le monde</em>, Muséosources / Univ. Sorbonne-Nouvelle.</li>
+        <li style="margin-bottom:6px;"><strong>Velthuis, Olav et al. (2023–2026)</strong>, <em>Beyond the Global Boom: Private Art Museums in the 21st Century</em>, Univ. d’Amsterdam &amp; Larry’s List.</li>
+        <li style="margin-bottom:6px;"><strong>Conseil d’État (1993)</strong>, Avis n° 354.054 &amp; Loi n° 87-571 sur le développement du mécénat.</li>
+        <li style="margin-bottom:6px;"><strong>McAndrew, Clare / Art Basel &amp; UBS (2026)</strong>, <em>Global Art Market Report 2026</em> (données 2025, publié le 12 mars 2026).</li>
+        <li style="margin-bottom:6px;"><strong>Banque mondiale (2025)</strong>, <em>GDP per capita (current US$)</em>, série <code>NY.GDP.PCAP.CD</code>.</li>
+        <li style="margin-bottom:6px;"><strong>Forbes (2025)</strong>, <em>The Countries With The Most Billionaires 2025</em> (estimations au 7 mars 2025, par citoyenneté) &amp; Forbes France / AFP (avril 2025).</li>
+      </ul>
+    </div>
+  </aside>
+
+  <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const foundationsList = [{"id": "F001", "institution": "Fondation Louis Vuitton", "ville": "Paris", "pays": "France", "lat": 48.8766, "lon": 2.2634, "annee_creation": 2006, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (LVMH - B. Arnault)", "secteur_capital": "Luxe & Mode (CAC 40)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F002", "institution": "Bourse de Commerce - Pinault Collection", "ville": "Paris", "pays": "France", "lat": 48.8628, "lon": 2.3428, "annee_creation": 2016, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Artémis/Kering - F. Pinault)", "secteur_capital": "Luxe & Mode (CAC 40)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F003", "institution": "Fondation Cartier pour l'art contemporain", "ville": "Paris", "pays": "France", "lat": 48.8375, "lon": 2.3318, "annee_creation": 1984, "annee_ouverture": 1994, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Richemont / Cartier)", "secteur_capital": "Luxe & Joaillerie", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F004", "institution": "Lafayette Anticipations", "ville": "Paris", "pays": "France", "lat": 48.8591, "lon": 2.3547, "annee_creation": 2013, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Groupe Galeries Lafayette)", "secteur_capital": "Distribution & Luxe", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F005", "institution": "Fondation Pernod Ricard", "ville": "Paris", "pays": "France", "lat": 48.8749, "lon": 2.3268, "annee_creation": 1998, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Pernod Ricard)", "secteur_capital": "Vins & Spiritueux (CAC 40)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Petit"}, {"id": "F006", "institution": "Fondation Maeght", "ville": "Saint-Paul-de-Vence", "pays": "France", "lat": 43.7006, "lon": 7.1147, "annee_creation": 1964, "annee_ouverture": 1964, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Famille Maeght)", "secteur_capital": "Marché de l'art / Édition", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F007", "institution": "LUMA Arles (Fondation LUMA)", "ville": "Arles", "pays": "France", "lat": 43.6716, "lon": 4.6368, "annee_creation": 2004, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Maja Hoffmann)", "secteur_capital": "Industrie pharmaceutique (Roche)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F008", "institution": "Fondation Carmignac", "ville": "Île de Porquerolles", "pays": "France", "lat": 43.0019, "lon": 6.2014, "annee_creation": 2000, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Édouard Carmignac)", "secteur_capital": "Finance & Gestion d'actifs", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F009", "institution": "Fondation Blachère", "ville": "Bonnieux", "pays": "France", "lat": 43.8242, "lon": 5.3081, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Jean-Paul Blachère)", "secteur_capital": "Industrie (Éclairage)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F010", "institution": "Fondation Beyeler", "ville": "Riehen (Bâle)", "pays": "Suisse", "lat": 47.5877, "lon": 7.6512, "annee_creation": 1982, "annee_ouverture": 1997, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Privé dominant - E. Beyeler)", "secteur_capital": "Marché de l'art", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F011", "institution": "Fondazione Prada", "ville": "Milan", "pays": "Italie", "lat": 45.4452, "lon": 9.2054, "annee_creation": 1993, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Prada SpA - M. Prada)", "secteur_capital": "Luxe & Mode", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F012", "institution": "Pirelli HangarBicocca", "ville": "Milan", "pays": "Italie", "lat": 45.5212, "lon": 9.2194, "annee_creation": 2004, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Pirelli & C. SpA)", "secteur_capital": "Industrie (Pneumatiques)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F013", "institution": "Palazzo Grassi & Punta della Dogana (Pinault)", "ville": "Venise", "pays": "Italie", "lat": 45.4335, "lon": 12.3278, "annee_creation": 2005, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (François Pinault)", "secteur_capital": "Luxe & Mode (CAC 40)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F014", "institution": "Fondazione Sandretto Re Rebaudengo", "ville": "Turin", "pays": "Italie", "lat": 45.0574, "lon": 7.6481, "annee_creation": 1995, "annee_ouverture": 2002, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Patrizia Sandretto)", "secteur_capital": "Industrie automobile / Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F015", "institution": "Fondazione Nicola Trussardi", "ville": "Milan", "pays": "Italie", "lat": 45.4668, "lon": 9.1895, "annee_creation": 1996, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Groupe Trussardi)", "secteur_capital": "Luxe & Mode", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Petit"}, {"id": "F016", "institution": "Fundación Banco Santander", "ville": "Boadilla del Monte (Madrid)", "pays": "Espagne", "lat": 40.3934, "lon": -3.8586, "annee_creation": 1992, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Banco Santander)", "secteur_capital": "Banque & Finance", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F017", "institution": "Fundación MAPFRE", "ville": "Madrid", "pays": "Espagne", "lat": 40.4227, "lon": -3.6922, "annee_creation": 1975, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Groupe MAPFRE)", "secteur_capital": "Assurance & Finance", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F018", "institution": "Fundación Botín (Centro Botín)", "ville": "Santander", "pays": "Espagne", "lat": 43.4608, "lon": -3.8037, "annee_creation": 1964, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Botín / Santander)", "secteur_capital": "Banque & Finance", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F019", "institution": "Fundação Calouste Gulbenkian", "ville": "Lisbonne", "pays": "Portugal", "lat": 38.7376, "lon": -9.1544, "annee_creation": 1956, "annee_ouverture": 1969, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Legs C. Gulbenkian)", "secteur_capital": "Pétrole & Énergie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F020", "institution": "Fundação de Serralves", "ville": "Porto", "pays": "Portugal", "lat": 41.1597, "lon": -8.6596, "annee_creation": 1989, "annee_ouverture": 1999, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (État portugais + mécènes)", "secteur_capital": "Mixte / Entreprises portugaises", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F021", "institution": "Fondation Boghossian (Villa Empain)", "ville": "Bruxelles", "pays": "Belgique", "lat": 50.8124, "lon": 4.3804, "annee_creation": 1992, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Boghossian)", "secteur_capital": "Joaillerie & Luxe", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F022", "institution": "Fondation Cab", "ville": "Bruxelles", "pays": "Belgique", "lat": 50.8165, "lon": 4.3739, "annee_creation": 2012, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Hubert Bonnet)", "secteur_capital": "Immobilier & Design", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F023", "institution": "Zabludowicz Collection", "ville": "Londres", "pays": "Royaume-Uni", "lat": 51.5458, "lon": -0.1489, "annee_creation": 1994, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Poju & Anita Zabludowicz)", "secteur_capital": "Immobilier / Tech / Défense", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F024", "institution": "Julia Stoschek Foundation", "ville": "Düsseldorf", "pays": "Allemagne", "lat": 51.2331, "lon": 6.7578, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Julia Stoschek)", "secteur_capital": "Industrie automobile (Brose)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F025", "institution": "Sammlung Boros (Boros Foundation)", "ville": "Berlin", "pays": "Allemagne", "lat": 52.5231, "lon": 13.3842, "annee_creation": 2003, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Christian Boros)", "secteur_capital": "Communication & Médias", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F026", "institution": "Museum Voorlinden", "ville": "Wassenaar (La Haye)", "pays": "Pays-Bas", "lat": 52.1194, "lon": 4.3514, "annee_creation": 2016, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Joop van Caldenborgh)", "secteur_capital": "Industrie chimique (Caldic)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F027", "institution": "Stavros Niarchos Foundation Cultural Center", "ville": "Athènes", "pays": "Grèce", "lat": 37.9396, "lon": 23.6915, "annee_creation": 1996, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (legs à l'État après constr.)", "secteur_capital": "Transport maritime", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F028", "institution": "DESTE Foundation for Contemporary Art", "ville": "Athènes", "pays": "Grèce", "lat": 38.0461, "lon": 23.7574, "annee_creation": 1983, "annee_ouverture": 1998, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Dakis Joannou)", "secteur_capital": "Construction & Hôtellerie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F029", "institution": "The Tallinn Art Hall Foundation", "ville": "Tallinn", "pays": "Estonie", "lat": 59.4342, "lon": 24.7445, "annee_creation": 1934, "annee_ouverture": 1934, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Public & Privé - Alon #49)", "secteur_capital": "Fonds culturels & Mécénat", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F030", "institution": "Center for Contemporary Arts Prague (FCCA)", "ville": "Prague", "pays": "Rép. tchèque", "lat": 50.1011, "lon": 14.4326, "annee_creation": 1992, "annee_ouverture": 1992, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Subventions & Privé - Alon #40)", "secteur_capital": "Fondation Soros / Ressources propres", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Petit"}, {"id": "F031", "institution": "Art Encounters Foundation", "ville": "Timișoara", "pays": "Roumanie", "lat": 45.7561, "lon": 21.2289, "annee_creation": 2015, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Ovidiu Șandor - Alon)", "secteur_capital": "Immobilier", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F032", "institution": "PSI Foundation", "ville": "Limassol", "pays": "Chypre", "lat": 34.6752, "lon": 33.0442, "annee_creation": 2024, "annee_ouverture": 2024, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé non lucratif (Alon #38)", "secteur_capital": "Tech & Finance", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Petit"}, {"id": "F033", "institution": "CAC Skopje (Contemporary Art Center)", "ville": "Skopje", "pays": "Macédoine du N.", "lat": 41.9965, "lon": 21.4314, "annee_creation": 1994, "annee_ouverture": 1994, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Fonds int. & privés - Alon)", "secteur_capital": "Philanthropie internationale", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Petit"}, {"id": "F034", "institution": "V-A-C Foundation (GES-2)", "ville": "Moscou", "pays": "Russie", "lat": 55.7423, "lon": 37.6126, "annee_creation": 2009, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Leonid Mikhelson)", "secteur_capital": "Gaz & Pétrochimie (Novatek)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F035", "institution": "Garage Museum of Contemporary Art", "ville": "Moscou", "pays": "Russie", "lat": 55.7278, "lon": 37.6017, "annee_creation": 2008, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Dasha Zhukova & R. Abramovich)", "secteur_capital": "Métallurgie & Pétrole", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F036", "institution": "Arter (Vehbi Koç Foundation)", "ville": "Istanbul", "pays": "Turquie", "lat": 41.0419, "lon": 28.9744, "annee_creation": 2010, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Holding Koç)", "secteur_capital": "Conglomérat (Énergie, Auto, Banque)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F037", "institution": "Istanbul Modern", "ville": "Istanbul", "pays": "Turquie", "lat": 41.0261, "lon": 28.9831, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Famille Eczacıbaşı)", "secteur_capital": "Industrie pharmaceutique & Matériaux", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F038", "institution": "The Broad", "ville": "Los Angeles", "pays": "États-Unis", "lat": 34.0545, "lon": -118.2505, "annee_creation": 2010, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Eli & Edythe Broad)", "secteur_capital": "Assurance & Immobilier", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F039", "institution": "Glenstone", "ville": "Potomac (Maryland)", "pays": "États-Unis", "lat": 39.0558, "lon": -77.2536, "annee_creation": 2006, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Mitchell & Emily Rales)", "secteur_capital": "Industrie & Conglomérat (Danaher)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F040", "institution": "Dia Art Foundation (Dia Beacon)", "ville": "Beacon / New York", "pays": "États-Unis", "lat": 41.5015, "lon": -73.9841, "annee_creation": 1974, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Philippa de Menil / Schlumberger)", "secteur_capital": "Pétrole & Services pétroliers", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F041", "institution": "The Menil Collection", "ville": "Houston", "pays": "États-Unis", "lat": 29.7372, "lon": -95.3986, "annee_creation": 1987, "annee_ouverture": 1987, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (John & Dominique de Menil)", "secteur_capital": "Pétrole & Services pétroliers", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F042", "institution": "Rubell Museum", "ville": "Miami", "pays": "États-Unis", "lat": 25.7989, "lon": -80.1994, "annee_creation": 1993, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Rubell)", "secteur_capital": "Hôtellerie & Immobilier", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F043", "institution": "Crystal Bridges Museum of American Art", "ville": "Bentonville", "pays": "États-Unis", "lat": 36.3824, "lon": -94.2035, "annee_creation": 2005, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Alice Walton)", "secteur_capital": "Grande distribution (Walmart)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F044", "institution": "Phi Foundation for Contemporary Art", "ville": "Montréal", "pays": "Canada", "lat": 45.5028, "lon": -73.5559, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Phoebe Greenberg)", "secteur_capital": "Immobilier & Cinéma", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F045", "institution": "Fundación Jumex Arte Contemporáneo", "ville": "Mexico", "pays": "Mexique", "lat": 19.4407, "lon": -99.2047, "annee_creation": 2001, "annee_ouverture": 2013, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Eugenio López Alonso)", "secteur_capital": "Agroalimentaire (Grupo Jumex)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F046", "institution": "Arte Abierto", "ville": "Mexico", "pays": "Mexique", "lat": 19.3134, "lon": -99.2217, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Fundación Grupo Andrade - Alon)", "secteur_capital": "Automobile & Médias", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F047", "institution": "Instituto Inhotim", "ville": "Brumadinho", "pays": "Brésil", "lat": -20.1235, "lon": -44.2201, "annee_creation": 2002, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Bernardo Paz + OSIP/Mécènes)", "secteur_capital": "Industrie minière & Sidérurgie", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F048", "institution": "Itaú Cultural", "ville": "São Paulo", "pays": "Brésil", "lat": -23.5704, "lon": -46.6458, "annee_creation": 1987, "annee_ouverture": 1989, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Itaú Unibanco)", "secteur_capital": "Banque & Finance", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F049", "institution": "Instituto Moreira Salles (IMS)", "ville": "São Paulo", "pays": "Brésil", "lat": -23.5558, "lon": -46.6634, "annee_creation": 1992, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Moreira Salles / Itaú)", "secteur_capital": "Banque & Industrie minière (CBMM)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F050", "institution": "Fundação Iberê Camargo", "ville": "Porto Alegre", "pays": "Brésil", "lat": -30.0774, "lon": -51.2454, "annee_creation": 1995, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Privé dominant - Gerdau/Itaú)", "secteur_capital": "Sidérurgie & Banque", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F051", "institution": "Fundación Proa", "ville": "Buenos Aires", "pays": "Argentine", "lat": -34.6394, "lon": -58.3614, "annee_creation": 1996, "annee_ouverture": 1996, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Organización Techint)", "secteur_capital": "Sidérurgie & Énergie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F052", "institution": "MALBA (Fundación Costantini)", "ville": "Buenos Aires", "pays": "Argentine", "lat": -34.5768, "lon": -58.4034, "annee_creation": 2001, "annee_ouverture": 2001, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Eduardo Costantini)", "secteur_capital": "Finance & Immobilier", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F053", "institution": "Zeitz MOCAA", "ville": "Le Cap", "pays": "Afrique du Sud", "lat": -33.9084, "lon": 18.4227, "annee_creation": 2013, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Jochen Zeitz + V&A Waterfront)", "secteur_capital": "Luxe/Sport (Puma) & Immobilier", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F054", "institution": "Norval Foundation", "ville": "Le Cap", "pays": "Afrique du Sud", "lat": -34.0728, "lon": 18.4369, "annee_creation": 2018, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Norval)", "secteur_capital": "Immobilier (Homestead)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F055", "institution": "A4 Arts Foundation", "ville": "Le Cap", "pays": "Afrique du Sud", "lat": -33.9272, "lon": 18.4214, "annee_creation": 2017, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Wendy Fisher)", "secteur_capital": "Finance & Philanthropie (Kirsh)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Petit"}, {"id": "F056", "institution": "Joburg Contemporary Art Foundation (JCAF)", "ville": "Johannesburg", "pays": "Afrique du Sud", "lat": -26.1758, "lon": 28.0372, "annee_creation": 2019, "annee_ouverture": 2020, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Gordon Schachat)", "secteur_capital": "Finance & Capital-investissement", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F057", "institution": "MACAAL (Musée d'Art Contemporain Africain Al Maaden)", "ville": "Marrakech", "pays": "Maroc", "lat": 31.5947, "lon": -7.9519, "annee_creation": 2016, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Fondation Alliances - Lazraq)", "secteur_capital": "Immobilier & Hôtellerie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F058", "institution": "Fondation Montresso (Jardin Rouge)", "ville": "Marrakech", "pays": "Maroc", "lat": 31.6521, "lon": -7.8934, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Jean-Louis Haguenauer)", "secteur_capital": "Industrie & Promotion immobilière", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F059", "institution": "Fondation TGCC (Artorium)", "ville": "Casablanca", "pays": "Maroc", "lat": 33.5883, "lon": -7.6328, "annee_creation": 2017, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Groupe TGCC)", "secteur_capital": "BTP & Construction", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F060", "institution": "Fondation Zinsou", "ville": "Cotonou / Ouidah", "pays": "Bénin", "lat": 6.3585, "lon": 2.3988, "annee_creation": 2005, "annee_ouverture": 2005, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Famille Zinsou)", "secteur_capital": "Agro-industrie & Conseil", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F061", "institution": "Nubuke Foundation", "ville": "Accra", "pays": "Ghana", "lat": 5.6542, "lon": -0.1684, "annee_creation": 2006, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Odile Tevie / Mécènes)", "secteur_capital": "Philanthropie & Entreprises locales", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F062", "institution": "Fondation Donwahi", "ville": "Abidjan", "pays": "Côte d'Ivoire", "lat": 5.3496, "lon": -3.9981, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Famille Donwahi)", "secteur_capital": "Agro-industrie & Commerce", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F063", "institution": "Thought Pyramid Art Centre", "ville": "Lagos", "pays": "Nigéria", "lat": 6.4312, "lon": 3.4245, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Jeff Ajueshi)", "secteur_capital": "Services culturels & Mécénat", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F064", "institution": "Sharjah Art Foundation", "ville": "Sharjah", "pays": "Émirats arabes unis", "lat": 25.3575, "lon": 55.3831, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Gouv. Sharjah + Mécènes)", "secteur_capital": "Émirat / Fonds souverains & Culture", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F065", "institution": "Barjeel Art Foundation", "ville": "Sharjah", "pays": "Émirats arabes unis", "lat": 25.3214, "lon": 55.3752, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Sultan Sooud Al Qassemi)", "secteur_capital": "Finance & Immobilier", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F066", "institution": "Jameel Arts Centre (Art Jameel)", "ville": "Dubaï", "pays": "Émirats arabes unis", "lat": 25.2248, "lon": 55.3358, "annee_creation": 2003, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Abdul Latif Jameel)", "secteur_capital": "Distribution automobile (Toyota)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F067", "institution": "Alserkal Arts Foundation", "ville": "Dubaï", "pays": "Émirats arabes unis", "lat": 25.1408, "lon": 55.2261, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Abdelmonem Bin Eisa Alserkal)", "secteur_capital": "Immobilier industriel", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F068", "institution": "The Farjam Foundation", "ville": "Dubaï", "pays": "Émirats arabes unis", "lat": 25.2124, "lon": 55.2804, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Dr. Farhad Farjam)", "secteur_capital": "Finance & Investissement", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Petit"}, {"id": "F069", "institution": "Ishara Art Foundation", "ville": "Dubaï", "pays": "Émirats arabes unis", "lat": 25.1411, "lon": 55.2265, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Smita Prabhakar)", "secteur_capital": "Conglomérat commercial", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F070", "institution": "Bassam Freiha Art Foundation", "ville": "Abou Dabi", "pays": "Émirats arabes unis", "lat": 24.5338, "lon": 54.3982, "annee_creation": 2024, "annee_ouverture": 2024, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Bassam Freiha)", "secteur_capital": "Édition, Médias & Immobilier", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F071", "institution": "L'Art Pur Foundation", "ville": "Riyad", "pays": "Arabie saoudite", "lat": 24.7136, "lon": 46.6753, "annee_creation": 1999, "annee_ouverture": 1999, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Princesse Adwa Yazid - Alon)", "secteur_capital": "Philanthropie royale", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F072", "institution": "Al-Ma'mal Foundation for Contemporary Art", "ville": "Jérusalem-Est", "pays": "Palestine", "lat": 31.7784, "lon": 35.2269, "annee_creation": 1998, "annee_ouverture": 1998, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé / Fonds int. (Alon #1)", "secteur_capital": "Philanthropie culturelle", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F073", "institution": "A.M. Qattan Foundation", "ville": "Ramallah", "pays": "Palestine", "lat": 31.9038, "lon": 35.2034, "annee_creation": 1993, "annee_ouverture": 1998, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Abdel Mohsin Al-Qattan - Alon)", "secteur_capital": "Construction & Télécoms", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F074", "institution": "Bikalpa Art Center / Foundation", "ville": "Lalitpur (Katmandou)", "pays": "Népal", "lat": 27.6745, "lon": 85.3182, "annee_creation": 2012, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé non lucratif (Alon #5)", "secteur_capital": "Entrepreneuriat social & Art", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F075", "institution": "Leeum Museum of Art (Samsung Foundation)", "ville": "Séoul", "pays": "Corée du Sud", "lat": 37.5384, "lon": 126.9992, "annee_creation": 1965, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Samsung Foundation of Culture)", "secteur_capital": "Tech & Électronique (Samsung)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F076", "institution": "The Brant Foundation Art Study Center", "ville": "New York / Greenwich", "pays": "États-Unis", "lat": 40.7278, "lon": -73.9806, "annee_creation": 1996, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Peter M. Brant)", "secteur_capital": "Industrie papetière & Médias", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F077", "institution": "Guggenheim Museum (Solomon R. Guggenheim Foundation)", "ville": "New York", "pays": "États-Unis", "lat": 40.783, "lon": -73.959, "annee_creation": 1937, "annee_ouverture": 1959, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Solomon R. Guggenheim)", "secteur_capital": "Industrie minière & Métallurgie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F078", "institution": "Whitney Museum of American Art", "ville": "New York", "pays": "États-Unis", "lat": 40.7396, "lon": -74.0089, "annee_creation": 1930, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Gertrude Vanderbilt Whitney)", "secteur_capital": "Finance, Transport & Philanthropie", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F079", "institution": "Chinati Foundation", "ville": "Marfa (Texas)", "pays": "États-Unis", "lat": 30.3046, "lon": -104.0273, "annee_creation": 1986, "annee_ouverture": 1986, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Donald Judd / Dia Art)", "secteur_capital": "Collectionneur & Artiste", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F080", "institution": "Nasher Sculpture Center", "ville": "Dallas (Texas)", "pays": "États-Unis", "lat": 32.7888, "lon": -96.8004, "annee_creation": 2003, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Raymond & Patsy Nasher)", "secteur_capital": "Immobilier commercial", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F081", "institution": "Rachofsky House / The Warehouse", "ville": "Dallas (Texas)", "pays": "États-Unis", "lat": 32.8931, "lon": -96.8147, "annee_creation": 1996, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Howard & Cindy Rachofsky)", "secteur_capital": "Finance & Fonds spéculatifs", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F082", "institution": "Judd Foundation (101 Spring Street)", "ville": "New York", "pays": "États-Unis", "lat": 40.7235, "lon": -74.0003, "annee_creation": 1977, "annee_ouverture": 2013, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Fondation Donald Judd)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F083", "institution": "Aspen Art Museum", "ville": "Aspen (Colorado)", "pays": "États-Unis", "lat": 39.1892, "lon": -106.8165, "annee_creation": 1979, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Mécènes & Conseil privé)", "secteur_capital": "Philanthropie & Finance", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F084", "institution": "de la Cruz Collection", "ville": "Miami (Floride)", "pays": "États-Unis", "lat": 25.8142, "lon": -80.1925, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Rosa & Carlos de la Cruz)", "secteur_capital": "Distribution & Boissons (CC1)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F085", "institution": "Margulies Collection at the Warehouse", "ville": "Miami (Floride)", "pays": "États-Unis", "lat": 25.8031, "lon": -80.1972, "annee_creation": 1999, "annee_ouverture": 1999, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Martin Z. Margulies)", "secteur_capital": "Immobilier", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F086", "institution": "El Espacio 23 (Jorge M. Pérez)", "ville": "Miami (Floride)", "pays": "États-Unis", "lat": 25.7985, "lon": -80.2289, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Jorge M. Pérez)", "secteur_capital": "Immobilier (Related Group)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F087", "institution": "Pérez Art Museum Miami (PAMM)", "ville": "Miami (Floride)", "pays": "États-Unis", "lat": 25.7859, "lon": -80.1864, "annee_creation": 1984, "annee_ouverture": 2013, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Jorge M. Pérez + Comté)", "secteur_capital": "Immobilier & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F088", "institution": "Marciano Art Foundation", "ville": "Los Angeles", "pays": "États-Unis", "lat": 34.0616, "lon": -118.3204, "annee_creation": 2013, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Maurice & Paul Marciano)", "secteur_capital": "Mode & Distribution (Guess)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F089", "institution": "Hammer Museum", "ville": "Los Angeles", "pays": "États-Unis", "lat": 34.0597, "lon": -118.4437, "annee_creation": 1990, "annee_ouverture": 1990, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Armand Hammer / UCLA)", "secteur_capital": "Pétrole (Occidental Petroleum)", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F090", "institution": "Pier 24 Photography (Pilara Foundation)", "ville": "San Francisco", "pays": "États-Unis", "lat": 37.7885, "lon": -122.3881, "annee_creation": 2009, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Andy Pilara)", "secteur_capital": "Finance & Gestion d'actifs", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F091", "institution": "Anderson Collection at Stanford", "ville": "Stanford (Californie)", "pays": "États-Unis", "lat": 37.4285, "lon": -122.1725, "annee_creation": 2011, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Famille Anderson / Stanford)", "secteur_capital": "Industrie & Distribution", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F092", "institution": "Di Rosa Center for Contemporary Art", "ville": "Napa (Californie)", "pays": "États-Unis", "lat": 38.2587, "lon": -122.3456, "annee_creation": 1997, "annee_ouverture": 2000, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Rene di Rosa)", "secteur_capital": "Viticulture & Médias", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F093", "institution": "Magazzino Italian Art", "ville": "Cold Spring (New York)", "pays": "États-Unis", "lat": 41.4258, "lon": -73.9214, "annee_creation": 2017, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Nancy Olnick & Giorgio Spanu)", "secteur_capital": "Immobilier & Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F094", "institution": "Storm King Art Center", "ville": "New Windsor (New York)", "pays": "États-Unis", "lat": 41.4251, "lon": -74.0592, "annee_creation": 1960, "annee_ouverture": 1960, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Ralph E. Ogden)", "secteur_capital": "Industrie métallurgique", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F095", "institution": "Watermill Center (Byrd Hoffman Foundation)", "ville": "Water Mill (New York)", "pays": "États-Unis", "lat": 40.9231, "lon": -72.3489, "annee_creation": 1992, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Robert Wilson & Mécènes)", "secteur_capital": "Philanthropie & Arts de la scène", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F096", "institution": "Pulitzer Arts Foundation", "ville": "Saint-Louis (Missouri)", "pays": "États-Unis", "lat": 38.6401, "lon": -90.2338, "annee_creation": 2001, "annee_ouverture": 2001, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Emily Rauh Pulitzer)", "secteur_capital": "Presse & Édition (Pulitzer)", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F097", "institution": "Remai Modern", "ville": "Saskatoon", "pays": "Canada", "lat": 52.1235, "lon": -106.6634, "annee_creation": 2017, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Ellen Remai + Ville)", "secteur_capital": "Immobilier & Philanthropie", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F098", "institution": "Esker Foundation", "ville": "Calgary", "pays": "Canada", "lat": 51.0419, "lon": -114.0369, "annee_creation": 2012, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Jim & Susan Hill)", "secteur_capital": "Finance & Énergie", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F099", "institution": "Arsenal Contemporary Art", "ville": "Montréal", "pays": "Canada", "lat": 45.4831, "lon": -73.5708, "annee_creation": 2011, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Pierre & Anne-Marie Trahan)", "secteur_capital": "Industrie & Affaires", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F100", "institution": "Fundación Casa Wabi", "ville": "Puerto Escondido (Oaxaca)", "pays": "Mexique", "lat": 15.9228, "lon": -97.1856, "annee_creation": 2014, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Bosco Sodi & Mécènes)", "secteur_capital": "Philanthropie & Résidences", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F101", "institution": "Museo Amparo (Fundación Amparo)", "ville": "Puebla", "pays": "Mexique", "lat": 19.0411, "lon": -98.1983, "annee_creation": 1979, "annee_ouverture": 1991, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Manuel Espinosa Yglesias)", "secteur_capital": "Banque (Bancomer)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F102", "institution": "Fundación Alumnos47", "ville": "Mexico", "pays": "Mexique", "lat": 19.4136, "lon": -99.1869, "annee_creation": 2012, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Moises Cosío)", "secteur_capital": "Finance & Télécoms", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Petit"}, {"id": "F103", "institution": "Instituto Tomie Ohtake", "ville": "São Paulo", "pays": "Brésil", "lat": -23.5608, "lon": -46.6937, "annee_creation": 2001, "annee_ouverture": 2001, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Mécénat d'entreprises)", "secteur_capital": "Entreprises & Banques brésiliennes", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F104", "institution": "MASP (Museu de Arte de São Paulo)", "ville": "São Paulo", "pays": "Brésil", "lat": -23.5614, "lon": -46.6559, "annee_creation": 1947, "annee_ouverture": 1968, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Assis Chateaubriand + Privé)", "secteur_capital": "Presse, Banque & Mécénat", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F105", "institution": "Museu de Arte Moderna de São Paulo (MAM)", "ville": "São Paulo", "pays": "Brésil", "lat": -23.5881, "lon": -46.6548, "annee_creation": 1948, "annee_ouverture": 1948, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Cicillo Matarazzo)", "secteur_capital": "Industrie (Indústrias Matarazzo)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F106", "institution": "Fundação Marcos Amaro (FMA)", "ville": "Itu (São Paulo)", "pays": "Brésil", "lat": -23.2642, "lon": -47.2994, "annee_creation": 2012, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Marcos Amaro)", "secteur_capital": "Transport aérien (TAM) & Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F107", "institution": "Fundación Klemm", "ville": "Buenos Aires", "pays": "Argentine", "lat": -34.5961, "lon": -58.3742, "annee_creation": 1995, "annee_ouverture": 1995, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Federico Jorge Klemm)", "secteur_capital": "Industrie & Collection privée", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F108", "institution": "Fundación CorpArtes", "ville": "Santiago", "pays": "Chili", "lat": -33.4048, "lon": -70.5756, "annee_creation": 2002, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Álvaro Saieh / CorpGroup)", "secteur_capital": "Banque & Finance (Itaú CorpBanca)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F109", "institution": "Museo de Artes Visuales (MAVI UC)", "ville": "Santiago", "pays": "Chili", "lat": -33.4375, "lon": -70.6401, "annee_creation": 2001, "annee_ouverture": 2001, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Fondation Plaza Mulato Gil)", "secteur_capital": "Philanthropie & Université", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F110", "institution": "Museo Ralli Santiago", "ville": "Santiago", "pays": "Chili", "lat": -33.3942, "lon": -70.5878, "annee_creation": 1992, "annee_ouverture": 1992, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Harry Recanati)", "secteur_capital": "Banque internationale", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F111", "institution": "Museo Ralli Punta del Este", "ville": "Punta del Este", "pays": "Uruguay", "lat": -34.9358, "lon": -54.9225, "annee_creation": 1988, "annee_ouverture": 1988, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Harry Recanati)", "secteur_capital": "Banque internationale", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F112", "institution": "Fundación Pablo Atchugarry (MACA)", "ville": "Manantiales", "pays": "Uruguay", "lat": -34.8889, "lon": -54.8286, "annee_creation": 2007, "annee_ouverture": 2022, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Pablo Atchugarry & Mécènes)", "secteur_capital": "Philanthropie & Sculpture", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F113", "institution": "NC-arte (Fundación Neme)", "ville": "Bogotá", "pays": "Colombie", "lat": 4.6231, "lon": -74.0669, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Neme)", "secteur_capital": "Industrie automobile (Chaid Neme)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F114", "institution": "MALI (Museo de Arte de Lima)", "ville": "Lima", "pays": "Pérou", "lat": -12.0601, "lon": -77.0369, "annee_creation": 1954, "annee_ouverture": 1961, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Patronato de las Artes)", "secteur_capital": "Mécénat privé & Billetterie", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F115", "institution": "Louisiana Museum of Modern Art", "ville": "Humlebæk", "pays": "Danemark", "lat": 55.9694, "lon": 12.5431, "annee_creation": 1958, "annee_ouverture": 1958, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Knud W. Jensen + Subv. ≤ 35 %)", "secteur_capital": "Agroalimentaire & Fondation", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F116", "institution": "Astrup Fearnley Museet", "ville": "Oslo", "pays": "Norvège", "lat": 59.9073, "lon": 10.7219, "annee_creation": 1993, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Thomas Fearnley / Hans Rasmus Astrup)", "secteur_capital": "Transport maritime & Finance", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F117", "institution": "Henie Onstad Kunstsenter", "ville": "Høvikodden (Oslo)", "pays": "Norvège", "lat": 59.8886, "lon": 10.5536, "annee_creation": 1961, "annee_ouverture": 1968, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Sonja Henie & Niels Onstad)", "secteur_capital": "Transport maritime", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F118", "institution": "Kistefos Museum (The Twist)", "ville": "Jevnaker", "pays": "Norvège", "lat": 60.2236, "lon": 10.3703, "annee_creation": 1996, "annee_ouverture": 1999, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Christen Sveaas)", "secteur_capital": "Finance & Investissement (Kistefos AS)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F119", "institution": "Moderna Museet / Bonniers Konsthall", "ville": "Stockholm", "pays": "Suède", "lat": 59.3389, "lon": 18.0442, "annee_creation": 2006, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Maria Bonnier Dahlin Foundation)", "secteur_capital": "Médias & Édition (Bonnier)", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F120", "institution": "Artipelag", "ville": "Värmdö (Stockholm)", "pays": "Suède", "lat": 59.3039, "lon": 18.3381, "annee_creation": 2012, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Björn Jakobson)", "secteur_capital": "Industrie & Design (BabyBjörn)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F121", "institution": "Magasin III Museum for Contemporary Art", "ville": "Stockholm", "pays": "Suède", "lat": 59.3494, "lon": 18.1178, "annee_creation": 1987, "annee_ouverture": 1987, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Robert Weil / Proventus)", "secteur_capital": "Finance & Investissement", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F122", "institution": "Wanås Konst (The Wanås Foundation)", "ville": "Knislinge", "pays": "Suède", "lat": 56.1886, "lon": 14.0458, "annee_creation": 1987, "annee_ouverture": 1987, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Marika & C.G. Wachtmeister)", "secteur_capital": "Agriculture & Sylviculture", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F123", "institution": "Amos Rex (Föreningen Konstsamfundet)", "ville": "Helsinki", "pays": "Finlande", "lat": 60.1706, "lon": 24.9364, "annee_creation": 1940, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Amos Anderson / Konstsamfundet)", "secteur_capital": "Médias, Immobilier & Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F124", "institution": "Serlachius Museums (Gösta)", "ville": "Mänttä", "pays": "Finlande", "lat": 62.0169, "lon": 24.6461, "annee_creation": 1933, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Gösta Serlachius Fine Arts Found.)", "secteur_capital": "Industrie papetière & Forestière", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F125", "institution": "EMMA - Espoo Museum of Modern Art", "ville": "Espoo", "pays": "Finlande", "lat": 60.1786, "lon": 24.7939, "annee_creation": 2002, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Fondation EMMA + Ville)", "secteur_capital": "Mécénat & Fonds Saastamoinen", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F126", "institution": "Schaulager (Laurenz Foundation)", "ville": "Münchenstein (Bâle)", "pays": "Suisse", "lat": 47.5283, "lon": 7.6106, "annee_creation": 1999, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Maja Oeri / Fondation Laurenz)", "secteur_capital": "Industrie pharmaceutique (Roche)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F127", "institution": "Museum Tinguely", "ville": "Bâle", "pays": "Suisse", "lat": 47.5591, "lon": 7.6122, "annee_creation": 1996, "annee_ouverture": 1996, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (F. Hoffmann-La Roche AG)", "secteur_capital": "Industrie pharmaceutique (Roche)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F128", "institution": "Fotomuseum Winterthur", "ville": "Winterthour", "pays": "Suisse", "lat": 47.4958, "lon": 8.7322, "annee_creation": 1993, "annee_ouverture": 1993, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Fondation privée + subventions)", "secteur_capital": "Mécénat & Partenaires privés", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F129", "institution": "Kunsthaus Zürich (Zürcher Kunstgesellschaft)", "ville": "Zurich", "pays": "Suisse", "lat": 47.3703, "lon": 8.5481, "annee_creation": 1787, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Mixte (Société privée + Ville/Canton)", "secteur_capital": "Mécénat bancaire & Collections privées", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F130", "institution": "Museum Haus Konstruktiv", "ville": "Zurich", "pays": "Suisse", "lat": 47.3728, "lon": 8.5322, "annee_creation": 1986, "annee_ouverture": 2001, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Stiftung für konstruktive Kunst)", "secteur_capital": "Mécénat & Entreprises suisses", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F131", "institution": "Sammlung Goetz", "ville": "Munich", "pays": "Allemagne", "lat": 48.1636, "lon": 11.6225, "annee_creation": 1993, "annee_ouverture": 1993, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Ingvild Goetz)", "secteur_capital": "Distribution & Marché de l'art", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F132", "institution": "Museum Brandhorst", "ville": "Munich", "pays": "Allemagne", "lat": 48.1481, "lon": 11.5739, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Fondation Udo & Anette Brandhorst)", "secteur_capital": "Industrie chimique (Henkel)", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F133", "institution": "Museum Frieder Burda", "ville": "Baden-Baden", "pays": "Allemagne", "lat": 48.7564, "lon": 8.2378, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Frieder Burda)", "secteur_capital": "Presse & Édition (Hubert Burda Media)", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F134", "institution": "Langen Foundation", "ville": "Neuss", "pays": "Allemagne", "lat": 51.1494, "lon": 6.6631, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Viktor & Marianne Langen)", "secteur_capital": "Industrie & Collection privée", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F135", "institution": "Museum Küppersmühle (MKM)", "ville": "Duisbourg", "pays": "Allemagne", "lat": 51.4408, "lon": 6.7689, "annee_creation": 1999, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Sylvia & Ulrich Ströher)", "secteur_capital": "Industrie pharmaceutique / Cosmétique", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F136", "institution": "Sammlung Philara", "ville": "Düsseldorf", "pays": "Allemagne", "lat": 51.2194, "lon": 6.8092, "annee_creation": 2008, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Gil Bronner)", "secteur_capital": "Immobilier", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F137", "institution": "Schirn Kunsthalle Frankfurt", "ville": "Francfort-sur-le-Main", "pays": "Allemagne", "lat": 50.1103, "lon": 8.6836, "annee_creation": 1986, "annee_ouverture": 1986, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Association & Mécénat bancaire)", "secteur_capital": "Banque & Finance (Francfort)", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F138", "institution": "Haus der Kunst München", "ville": "Munich", "pays": "Allemagne", "lat": 48.1442, "lon": 11.5858, "annee_creation": 1937, "annee_ouverture": 1946, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (GmbH avec mécènes privés)", "secteur_capital": "Mécénat industriel & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F139", "institution": "Sammlung Essl / Essl Museum", "ville": "Klosterneuburg (Vienne)", "pays": "Autriche", "lat": 48.3019, "lon": 16.3328, "annee_creation": 1999, "annee_ouverture": 1999, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Karlheinz & Agnes Essl)", "secteur_capital": "Distribution & Bricolage (bauMax)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F140", "institution": "TBA21 – Thyssen-Bornemisza Art Contemporary", "ville": "Vienne", "pays": "Autriche", "lat": 48.2089, "lon": 16.3736, "annee_creation": 2002, "annee_ouverture": 2002, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Francesca Thyssen-Bornemisza)", "secteur_capital": "Industrie sidérurgique & Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F141", "institution": "Verbund Collection (Sammlung Verbund)", "ville": "Vienne", "pays": "Autriche", "lat": 48.2119, "lon": 16.3694, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (VERbund AG)", "secteur_capital": "Énergie & Hydroélectricité", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F142", "institution": "Museum Liaunig", "ville": "Neuhaus (Carinthie)", "pays": "Autriche", "lat": 46.6431, "lon": 14.8886, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Herbert Liaunig)", "secteur_capital": "Industrie & Capital-investissement", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F143", "institution": "Starak Family Foundation (Spectra Art Space)", "ville": "Varsovie", "pays": "Pologne", "lat": 52.1636, "lon": 21.0842, "annee_creation": 2008, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Anna & Jerzy Starak)", "secteur_capital": "Industrie pharmaceutique (Polpharma)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F144", "institution": "MOCAK (Museum of Contemporary Art in Krakow)", "ville": "Cracovie", "pays": "Pologne", "lat": 50.0475, "lon": 19.9614, "annee_creation": 2010, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Ville + Fonds privés/européens)", "secteur_capital": "Mécénat & Fonds culturels", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F145", "institution": "Colección Solo / Espacio Solo", "ville": "Madrid", "pays": "Espagne", "lat": 40.4203, "lon": -3.6889, "annee_creation": 2014, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Ana Gervás & David Cantolla)", "secteur_capital": "Tech, Jeux vidéo & Investissement", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F146", "institution": "Fundación Helga de Alvear", "ville": "Cáceres", "pays": "Espagne", "lat": 39.4728, "lon": -6.3711, "annee_creation": 2006, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Helga de Alvear)", "secteur_capital": "Marché de l'art & Philanthropie", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F147", "institution": "Benesse House Museum (Benesse Art Site)", "ville": "Naoshima (Kagawa)", "pays": "Japon", "lat": 34.4556, "lon": 133.9964, "annee_creation": 1992, "annee_ouverture": 1992, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Fukutake Foundation)", "secteur_capital": "Édition & Éducation (Benesse)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F148", "institution": "Chichu Art Museum (Fukutake Foundation)", "ville": "Naoshima (Kagawa)", "pays": "Japon", "lat": 34.4551, "lon": 133.9869, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Soichiro Fukutake)", "secteur_capital": "Édition & Éducation (Benesse)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F149", "institution": "Lee Ufan Museum (Benesse Art Site)", "ville": "Naoshima (Kagawa)", "pays": "Japon", "lat": 34.4561, "lon": 133.9917, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Fukutake Foundation)", "secteur_capital": "Édition & Éducation (Benesse)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F150", "institution": "Teshima Art Museum (Fukutake Foundation)", "ville": "Teshima (Kagawa)", "pays": "Japon", "lat": 34.4903, "lon": 134.0919, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Fukutake Foundation)", "secteur_capital": "Édition & Éducation (Benesse)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F151", "institution": "Mori Art Museum", "ville": "Tokyo", "pays": "Japon", "lat": 35.6605, "lon": 139.7292, "annee_creation": 2003, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Mori Building Co.)", "secteur_capital": "Immobilier urbain", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F152", "institution": "Hara Museum ARC (Hara Fine Arts Foundation)", "ville": "Shibukawa (Gunma)", "pays": "Japon", "lat": 36.4942, "lon": 138.9836, "annee_creation": 1979, "annee_ouverture": 1988, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Toshio Hara)", "secteur_capital": "Industrie & Philanthropie", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F153", "institution": "21st Century Museum of Contemporary Art", "ville": "Kanazawa", "pays": "Japon", "lat": 36.5608, "lon": 136.6581, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Fondation municipale + mécènes)", "secteur_capital": "Mécénat industriel & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F154", "institution": "Towada Art Center", "ville": "Towada (Aomori)", "pays": "Japon", "lat": 40.6131, "lon": 141.2078, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Collectivité & Fonds privés)", "secteur_capital": "Mécénat culturel & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F155", "institution": "Pola Museum of Art (Pola Art Foundation)", "ville": "Hakone (Kanagawa)", "pays": "Japon", "lat": 35.2572, "lon": 139.0219, "annee_creation": 1996, "annee_ouverture": 2002, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Tsuneshi Suzuki / Pola Orbis)", "secteur_capital": "Cosmétique & Luxe", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F156", "institution": "Kawamura Memorial DIC Museum of Art", "ville": "Sakura (Chiba)", "pays": "Japon", "lat": 35.6756, "lon": 140.2194, "annee_creation": 1990, "annee_ouverture": 1990, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (DIC Corporation)", "secteur_capital": "Industrie chimique & Encres", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F157", "institution": "Watari Museum of Contemporary Art (Watari-um)", "ville": "Tokyo", "pays": "Japon", "lat": 35.6708, "lon": 139.7131, "annee_creation": 1990, "annee_ouverture": 1990, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Shizuko Watari)", "secteur_capital": "Philanthropie & Art", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F158", "institution": "Artizon Museum (Ishibashi Foundation)", "ville": "Tokyo", "pays": "Japon", "lat": 35.6789, "lon": 139.7722, "annee_creation": 1952, "annee_ouverture": 2020, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Shojiro Ishibashi)", "secteur_capital": "Industrie (Bridgestone)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F159", "institution": "Suntory Museum of Art", "ville": "Tokyo", "pays": "Japon", "lat": 35.6658, "lon": 139.7308, "annee_creation": 1961, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Suntory Holdings)", "secteur_capital": "Spiritueux & Agroalimentaire", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F160", "institution": "Mitsubishi Ichigokan Museum", "ville": "Tokyo", "pays": "Japon", "lat": 35.6783, "lon": 139.7636, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Mitsubishi Estate)", "secteur_capital": "Immobilier & Conglomérat", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F161", "institution": "Fondation d'entreprise Hermès (Le Forum)", "ville": "Tokyo", "pays": "Japon", "lat": 35.6714, "lon": 139.7639, "annee_creation": 2001, "annee_ouverture": 2001, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Hermès International)", "secteur_capital": "Luxe & Mode (CAC 40)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F162", "institution": "SCAI The Bathhouse / Kashiwa-Yu", "ville": "Tokyo", "pays": "Japon", "lat": 35.7236, "lon": 139.7697, "annee_creation": 1993, "annee_ouverture": 1993, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Masami Shiraishi)", "secteur_capital": "Marché de l'art & Mécénat", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F163", "institution": "Long Museum (West Bund)", "ville": "Shanghai", "pays": "Chine", "lat": 31.1819, "lon": 121.4561, "annee_creation": 2012, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Liu Yiqian & Wang Wei)", "secteur_capital": "Finance & Investissement (Sunline)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F164", "institution": "Yuz Museum (Yuz Foundation)", "ville": "Shanghai", "pays": "Chine", "lat": 31.1786, "lon": 121.4547, "annee_creation": 2007, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Budi Tek)", "secteur_capital": "Agro-industrie & Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F165", "institution": "Tank Shanghai", "ville": "Shanghai", "pays": "Chine", "lat": 31.1714, "lon": 121.4589, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Qiao Zhibing)", "secteur_capital": "Hôtellerie & Divertissement", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F166", "institution": "Rockbund Art Museum (RAM)", "ville": "Shanghai", "pays": "Chine", "lat": 31.2422, "lon": 121.4864, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Rockbund / Sinolink)", "secteur_capital": "Immobilier", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F167", "institution": "Fosun Foundation", "ville": "Shanghai", "pays": "Chine", "lat": 31.2289, "lon": 121.4981, "annee_creation": 2016, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Fosun International)", "secteur_capital": "Conglomérat, Finance & Luxe", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F168", "institution": "UCCA Center for Contemporary Art", "ville": "Pékin", "pays": "Chine", "lat": 39.9844, "lon": 116.4956, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Ullens -> Consortium chinois)", "secteur_capital": "Finance & Philanthropie", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F169", "institution": "Red Brick Art Museum", "ville": "Pékin", "pays": "Chine", "lat": 40.0689, "lon": 116.5414, "annee_creation": 2012, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Yan Shijie & Cao Mei)", "secteur_capital": "Immobilier & Affaires", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F170", "institution": "M WOODS Museum", "ville": "Pékin", "pays": "Chine", "lat": 39.9842, "lon": 116.4939, "annee_creation": 2014, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Lin Han & Wanwan Lei)", "secteur_capital": "Finance & Mécénat", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F171", "institution": "He Art Museum (HEM)", "ville": "Foshan (Guangdong)", "pays": "Chine", "lat": 22.9278, "lon": 113.2144, "annee_creation": 2015, "annee_ouverture": 2020, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (He Jianfeng / Famille He)", "secteur_capital": "Électroménager & Robotique (Midea)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F172", "institution": "Times Museum (Guangdong Times Museum)", "ville": "Canton (Guangzhou)", "pays": "Chine", "lat": 23.2261, "lon": 113.2856, "annee_creation": 2003, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Times China Holdings)", "secteur_capital": "Immobilier", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F173", "institution": "OCAT Shenzhen (OCT Contemporary Art Terminal)", "ville": "Shenzhen", "pays": "Chine", "lat": 22.5364, "lon": 113.9919, "annee_creation": 2005, "annee_ouverture": 2005, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (OCT Group + Mécénat)", "secteur_capital": "Immobilier & Tourisme", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F174", "institution": "M+ Museum (West Kowloon)", "ville": "Hong Kong", "pays": "Hong Kong", "lat": 22.3011, "lon": 114.1592, "annee_creation": 2006, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Mixte (WKCDA + Donations Uli Sigg)", "secteur_capital": "Collections privées & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F175", "institution": "Tai Kwun Contemporary", "ville": "Hong Kong", "pays": "Hong Kong", "lat": 22.2814, "lon": 114.1542, "annee_creation": 2018, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Hong Kong Jockey Club Charities)", "secteur_capital": "Philanthropie & Jeux", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F176", "institution": "K11 Art Foundation (chi K11 art space)", "ville": "Hong Kong", "pays": "Hong Kong", "lat": 22.2975, "lon": 114.1739, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Adrian Cheng / New World)", "secteur_capital": "Immobilier, Luxe & Distribution", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F177", "institution": "Para Site", "ville": "Hong Kong", "pays": "Hong Kong", "lat": 22.2889, "lon": 114.2122, "annee_creation": 1996, "annee_ouverture": 1996, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Conseil privé + Arts Dev.)", "secteur_capital": "Mécénat & Subventions ≤ 40 %", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Petit"}, {"id": "F178", "institution": "JUT Art Museum", "ville": "Taipei", "pays": "Taïwan", "lat": 25.0456, "lon": 121.5397, "annee_creation": 2007, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (JUT Foundation for Arts & Arch.)", "secteur_capital": "Immobilier (JUT Land Dev.)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F179", "institution": "Fubon Art Museum", "ville": "Taipei", "pays": "Taïwan", "lat": 25.0394, "lon": 121.5689, "annee_creation": 1997, "annee_ouverture": 2024, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Fubon Art Foundation)", "secteur_capital": "Banque & Assurance (Fubon Financial)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F180", "institution": "Hong-Gah Museum (Chew's Culture Foundation)", "ville": "Taipei", "pays": "Taïwan", "lat": 25.1253, "lon": 121.5008, "annee_creation": 1999, "annee_ouverture": 1999, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Chiu Tsai-hsing / Hocheng)", "secteur_capital": "Industrie céramique (HCG)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F181", "institution": "Amorepacific Museum of Art (APMA)", "ville": "Séoul", "pays": "Corée du Sud", "lat": 37.5289, "lon": 126.9686, "annee_creation": 1979, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Suh Kyung-bae / Amorepacific)", "secteur_capital": "Cosmétique & Luxe", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F182", "institution": "SongEun Art and Cultural Foundation", "ville": "Séoul", "pays": "Corée du Sud", "lat": 37.5256, "lon": 127.0419, "annee_creation": 1989, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Yoo Sung-yeun / ST International)", "secteur_capital": "Énergie & Ressources", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F183", "institution": "Arario Museum in Space", "ville": "Séoul", "pays": "Corée du Sud", "lat": 37.5778, "lon": 126.9889, "annee_creation": 2014, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Kim Chang-il)", "secteur_capital": "Distribution & Transport (Arario)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F184", "institution": "Platform-L Contemporary Art Center", "ville": "Séoul", "pays": "Corée du Sud", "lat": 37.5153, "lon": 127.0339, "annee_creation": 2016, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Taejin International / Louis Quatorze)", "secteur_capital": "Mode & Maroquinerie", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F185", "institution": "Kiran Nadar Museum of Art (KNMA)", "ville": "New Delhi / Noida", "pays": "Inde", "lat": 28.5503, "lon": 77.2625, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Kiran & Shiv Nadar)", "secteur_capital": "Tech & Services IT (HCL)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F186", "institution": "Devi Art Foundation", "ville": "Gurugram (Delhi NCR)", "pays": "Inde", "lat": 28.4595, "lon": 77.0266, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Lekha & Anupam Poddar)", "secteur_capital": "Hôtellerie & Industrie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F187", "institution": "Museum of Art & Photography (MAP)", "ville": "Bengaluru", "pays": "Inde", "lat": 12.9739, "lon": 77.5956, "annee_creation": 2015, "annee_ouverture": 2023, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Abhishek Poddar & Mécènes)", "secteur_capital": "Industrie & Philanthropie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F188", "institution": "Piramal Museum of Art", "ville": "Mumbai", "pays": "Inde", "lat": 19.0022, "lon": 72.8306, "annee_creation": 2015, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Piramal Art Foundation)", "secteur_capital": "Industrie pharmaceutique & Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F189", "institution": "Museum MACAN", "ville": "Jakarta", "pays": "Indonésie", "lat": -6.1911, "lon": 106.7681, "annee_creation": 2017, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Haryanto Adikoesoemo)", "secteur_capital": "Industrie chimique & Logistique (AKR)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F190", "institution": "OHD Museum (Oei Hong Djien)", "ville": "Magelang (Java)", "pays": "Indonésie", "lat": -7.4797, "lon": 110.2178, "annee_creation": 1997, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Dr. Oei Hong Djien)", "secteur_capital": "Agro-industrie (Tabac / Djarum)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F191", "institution": "Tumurun Private Museum", "ville": "Surakarta (Solo)", "pays": "Indonésie", "lat": -7.5681, "lon": 110.8186, "annee_creation": 2018, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Lukminto)", "secteur_capital": "Industrie textile (Sritex)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F192", "institution": "MAIIAM Contemporary Art Museum", "ville": "Chiang Mai", "pays": "Thaïlande", "lat": 18.7656, "lon": 99.1069, "annee_creation": 2016, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Eric Booth & Famille Bunnag)", "secteur_capital": "Hôtellerie & Philanthropie", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F193", "institution": "Bangkok Art and Culture Centre (BACC)", "ville": "Bangkok", "pays": "Thaïlande", "lat": 13.7467, "lon": 100.5303, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Fondation BACC + Mécènes privés)", "secteur_capital": "Mécénat d'entreprises & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F194", "institution": "Ilham Gallery", "ville": "Kuala Lumpur", "pays": "Malaisie", "lat": 3.1592, "lon": 101.7186, "annee_creation": 2015, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Daim Zainuddin)", "secteur_capital": "Finance & Immobilier", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F195", "institution": "Ateneo Art Gallery", "ville": "Manille (Quezon City)", "pays": "Philippines", "lat": 14.6394, "lon": 121.0769, "annee_creation": 1960, "annee_ouverture": 1960, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Fernando Zóbel / Ateneo)", "secteur_capital": "Conglomérat (Ayala) & Université", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F196", "institution": "Ayala Museum", "ville": "Makati (Manille)", "pays": "Philippines", "lat": 14.5536, "lon": 121.0231, "annee_creation": 1967, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Ayala Foundation)", "secteur_capital": "Immobilier, Banque & Télécoms (Ayala)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F197", "institution": "STPI – Creative Workshop & Gallery", "ville": "Singapour", "pays": "Singapour", "lat": 1.2903, "lon": 103.8397, "annee_creation": 2002, "annee_ouverture": 2002, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Fondation indépendante + NAC)", "secteur_capital": "Mécénat & Fonds culturels", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F198", "institution": "The Private Museum", "ville": "Singapour", "pays": "Singapour", "lat": 1.2969, "lon": 103.8519, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Daniel Teo)", "secteur_capital": "Immobilier (Hong How Group)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F199", "institution": "Mona (Museum of Old and New Art)", "ville": "Berriedale (Hobart)", "pays": "Australie", "lat": -42.8128, "lon": 147.2614, "annee_creation": 2011, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (David Walsh)", "secteur_capital": "Mathématiques, Jeux & Viticulture", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F200", "institution": "Heide Museum of Modern Art", "ville": "Bulleen (Melbourne)", "pays": "Australie", "lat": -37.7586, "lon": 145.0836, "annee_creation": 1981, "annee_ouverture": 1981, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (John & Sunday Reed + Fondation)", "secteur_capital": "Philanthropie & Mécénat", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F201", "institution": "TarraWarra Museum of Art", "ville": "Healesville (Victoria)", "pays": "Australie", "lat": -37.6531, "lon": 145.4369, "annee_creation": 2000, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Eva & Marc Besen)", "secteur_capital": "Distribution & Mode (Sussan)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F202", "institution": "White Rabbit Gallery", "ville": "Chippendale (Sydney)", "pays": "Australie", "lat": -33.8861, "lon": 151.1997, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Judith Neilson)", "secteur_capital": "Finance & Gestion d'actifs (Platinum)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F203", "institution": "Sherman Contemporary Art Foundation (SCAF)", "ville": "Paddington (Sydney)", "pays": "Australie", "lat": -33.8836, "lon": 151.2264, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Gene & Brian Sherman)", "secteur_capital": "Finance & Gestion de fonds (EquitiLink)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Petit"}, {"id": "F204", "institution": "Lyon Housemuseum", "ville": "Kew (Melbourne)", "pays": "Australie", "lat": -37.8072, "lon": 145.0519, "annee_creation": 2009, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Corbett & Yueji Lyon)", "secteur_capital": "Architecture & Mécénat", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F205", "institution": "Naomi Milgrom Foundation (MPavilion)", "ville": "Melbourne", "pays": "Australie", "lat": -37.8214, "lon": 144.9714, "annee_creation": 2014, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Naomi Milgrom)", "secteur_capital": "Distribution & Mode (Sussan Group)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F206", "institution": "Buxton Contemporary", "ville": "Southbank (Melbourne)", "pays": "Australie", "lat": -37.8242, "lon": 144.9686, "annee_creation": 2014, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Michael Buxton / Univ. Melbourne)", "secteur_capital": "Immobilier (MAB Corporation)", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F207", "institution": "Chartwell Collection / Gus Fisher", "ville": "Auckland", "pays": "Nouvelle-Zélande", "lat": -36.8511, "lon": 174.7694, "annee_creation": 1974, "annee_ouverture": 2001, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Rob Gardiner / Chartwell Trust)", "secteur_capital": "Finance & Philanthropie", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F208", "institution": "Mathaf: Arab Museum of Modern Art", "ville": "Doha", "pays": "Qatar", "lat": 25.3119, "lon": 51.4256, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Qatar Foundation / Cheikh Hassan)", "secteur_capital": "Énergie & Fonds souverain (Qatar)", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F209", "institution": "Fire Station: Artist in Residence", "ville": "Doha", "pays": "Qatar", "lat": 25.2958, "lon": 51.5089, "annee_creation": 2014, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Qatar Museums + Mécènes)", "secteur_capital": "Énergie & Culture", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F210", "institution": "M7 Creative Hub", "ville": "Doha", "pays": "Qatar", "lat": 25.2869, "lon": 51.5297, "annee_creation": 2021, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Mixte (Qatar Museums + Partenaires luxe)", "secteur_capital": "Mode, Design & Fonds souverain", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F211", "institution": "Al Riwaq Art Space", "ville": "Doha", "pays": "Qatar", "lat": 25.2953, "lon": 51.5389, "annee_creation": 2010, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Qatar Museums / Mécénat)", "secteur_capital": "Culture & Fonds souverain", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F212", "institution": "Al Riwaq Art Space (Bahrain)", "ville": "Adliya (Manama)", "pays": "Bahreïn", "lat": 26.2156, "lon": 50.5889, "annee_creation": 1998, "annee_ouverture": 1998, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Bayt Al-Mada / Mécènes)", "secteur_capital": "Philanthropie & Entreprises locales", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F213", "institution": "Contemporary Art Platform (CAP)", "ville": "Koweït City", "pays": "Koweït", "lat": 29.3389, "lon": 47.9436, "annee_creation": 2011, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Amer Huneidi)", "secteur_capital": "Finance & Investissement", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Petit"}, {"id": "F214", "institution": "Darat al Funun (The Khalid Shoman Foundation)", "ville": "Amman", "pays": "Jordanie", "lat": 31.9547, "lon": 35.9256, "annee_creation": 1988, "annee_ouverture": 1993, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Fondation Khalid Shoman)", "secteur_capital": "Banque (Arab Bank)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F215", "institution": "MMAG Foundation (Mohammed & Mahera Abu Ghazaleh)", "ville": "Amman", "pays": "Jordanie", "lat": 31.9522, "lon": 35.9269, "annee_creation": 2018, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Famille Abu Ghazaleh)", "secteur_capital": "Agro-industrie (Del Monte)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F216", "institution": "Sursock Museum (Musée Nicolas Ibrahim Sursock)", "ville": "Beyrouth", "pays": "Liban", "lat": 33.8931, "lon": 35.5161, "annee_creation": 1912, "annee_ouverture": 1961, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Legs Nicolas Sursock + Mécènes)", "secteur_capital": "Banque, Immobilier & Philanthropie", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F217", "institution": "Ashkal Alwan", "ville": "Beyrouth", "pays": "Liban", "lat": 33.8986, "lon": 35.5336, "annee_creation": 1993, "annee_ouverture": 1994, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Christine Tohmé & Mécènes)", "secteur_capital": "Philanthropie internationale", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F218", "institution": "Beirut Art Center (BAC)", "ville": "Beyrouth", "pays": "Liban", "lat": 33.8828, "lon": 35.5319, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Sandra Dagher & Lamia Joreige)", "secteur_capital": "Mécénat privé & Fondations", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F219", "institution": "Dalloul Art Foundation (DAF)", "ville": "Beyrouth", "pays": "Liban", "lat": 33.8964, "lon": 35.4836, "annee_creation": 2017, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Dr. Ramzi & Saeda Dalloul)", "secteur_capital": "Finance & Collection privée", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F220", "institution": "Townhouse Gallery", "ville": "Le Caire", "pays": "Égypte", "lat": 30.0478, "lon": 31.2392, "annee_creation": 1998, "annee_ouverture": 1998, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (William Wells & Mécènes)", "secteur_capital": "Philanthropie & Entreprises", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F221", "institution": "Contemporary Image Collective (CiC)", "ville": "Le Caire", "pays": "Égypte", "lat": 30.0489, "lon": 31.2414, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Collectif & Fonds culturels)", "secteur_capital": "Philanthropie culturelle", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F222", "institution": "Hayy Jameel (Art Jameel)", "ville": "Djeddah", "pays": "Arabie saoudite", "lat": 21.5836, "lon": 39.1569, "annee_creation": 2018, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Famille Abdul Latif Jameel)", "secteur_capital": "Distribution automobile & Énergie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F223", "institution": "Ithra (King Abdulaziz Center for World Culture)", "ville": "Dhahran", "pays": "Arabie saoudite", "lat": 26.3358, "lon": 50.1214, "annee_creation": 2008, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé / Entreprise (Saudi Aramco)", "secteur_capital": "Pétrole & Énergie (Aramco)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F224", "institution": "Misk Art Institute", "ville": "Riyad", "pays": "Arabie saoudite", "lat": 24.7636, "lon": 46.6389, "annee_creation": 2017, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Mohammed bin Salman Foundation)", "secteur_capital": "Philanthropie & Fonds souverains", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F225", "institution": "Diriyah Art Futures", "ville": "Diriyah (Riyad)", "pays": "Arabie saoudite", "lat": 24.7336, "lon": 46.5753, "annee_creation": 2024, "annee_ouverture": 2024, "periode_ouverture": "2020-2026", "financement_fondateur": "Mixte (Ministère Culture + Partenaires)", "secteur_capital": "Arts numériques & Fonds publics/privés", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F226", "institution": "Bait Al Zubair Foundation", "ville": "Mascate", "pays": "Oman", "lat": 23.6136, "lon": 58.5914, "annee_creation": 1998, "annee_ouverture": 1998, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Famille Al Zubair)", "secteur_capital": "Conglomérat (Zubair Corporation)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F227", "institution": "Stal Gallery & Studio", "ville": "Mascate", "pays": "Oman", "lat": 23.6069, "lon": 58.4456, "annee_creation": 2013, "annee_ouverture": 2013, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Al Serkal Group Oman)", "secteur_capital": "Immobilier & Commerce", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F228", "institution": "Teertha International Artists' Collective", "ville": "Colombo", "pays": "Sri Lanka", "lat": 6.8936, "lon": 79.9214, "annee_creation": 2000, "annee_ouverture": 2000, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Collectif & Mécènes int.)", "secteur_capital": "Philanthropie culturelle", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F229", "institution": "Samdani Art Foundation (Dhaka Art Summit)", "ville": "Dacca", "pays": "Bangladesh", "lat": 23.7925, "lon": 90.4078, "annee_creation": 2011, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Nadia & Rajeeb Samdani)", "secteur_capital": "Conglomérat (Golden Harvest)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F230", "institution": "Bengal Foundation (Bengal Shilpalay)", "ville": "Dacca", "pays": "Bangladesh", "lat": 23.7461, "lon": 90.3764, "annee_creation": 1986, "annee_ouverture": 2000, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Abul Khair Litu / Bengal Group)", "secteur_capital": "Industrie, Médias & Finance", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F231", "institution": "Raw Material Company", "ville": "Dakar", "pays": "Sénégal", "lat": 14.6961, "lon": -17.4669, "annee_creation": 2008, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Koyo Kouoh & Mécènes)", "secteur_capital": "Philanthropie & Partenaires int.", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F232", "institution": "Fondation Sococim", "ville": "Rufisque (Dakar)", "pays": "Sénégal", "lat": 14.7161, "lon": -17.2719, "annee_creation": 2012, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Sococim Industries / Vicat)", "secteur_capital": "Industrie cimentière & BTP", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F233", "institution": "Musée Théodore Monod / Partenariat Fondation", "ville": "Dakar", "pays": "Sénégal", "lat": 14.6669, "lon": -17.4369, "annee_creation": 1936, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (IFAN + Mécénat fondations)", "secteur_capital": "Mécénat culturel & Recherche", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F234", "institution": "Arthouse Foundation", "ville": "Lagos", "pays": "Nigéria", "lat": 6.4436, "lon": 3.4314, "annee_creation": 2015, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Kavita Chellaram)", "secteur_capital": "Marché de l'art & Commerce", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F235", "institution": "Rele Arts Foundation", "ville": "Lagos", "pays": "Nigéria", "lat": 6.4489, "lon": 3.4281, "annee_creation": 2015, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Adenrele Sonariwo)", "secteur_capital": "Marché de l'art & Mécénat", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F236", "institution": "Centre for Contemporary Art (CCA Lagos)", "ville": "Lagos", "pays": "Nigéria", "lat": 6.5094, "lon": 3.3781, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Bisi Silva & Mécènes int.)", "secteur_capital": "Philanthropie internationale", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F237", "institution": "Yemisi Shyllon Museum of Art (YSMA)", "ville": "Lekki (Lagos)", "pays": "Nigéria", "lat": 6.4694, "lon": 3.6019, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Prince Yemisi Shyllon / Pan-Atlantic)", "secteur_capital": "Industrie, Ingénierie & Droit", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F238", "institution": "G.A.S. Foundation (Guest Artists Space)", "ville": "Lagos / Ijebu", "pays": "Nigéria", "lat": 6.4336, "lon": 3.4214, "annee_creation": 2019, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Yinka Shonibare Foundation)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F239", "institution": "Foundation for Contemporary Art Ghana (FCA)", "ville": "Accra", "pays": "Ghana", "lat": 5.5603, "lon": -0.1869, "annee_creation": 2002, "annee_ouverture": 2002, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Réseau d'artistes & Mécènes)", "secteur_capital": "Philanthropie culturelle", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F240", "institution": "Savannah Centre for Contemporary Art (SCCA)", "ville": "Tamale", "pays": "Ghana", "lat": 9.4036, "lon": -0.8422, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Ibrahim Mahama / Red Clay)", "secteur_capital": "Philanthropie artistique & BTP", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F241", "institution": "Fondation H", "ville": "Antananarivo", "pays": "Madagascar", "lat": -18.9136, "lon": 47.5256, "annee_creation": 2017, "annee_ouverture": 2023, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Hassanein Hiridjee / Axian)", "secteur_capital": "Télécoms, Énergie & Finance (Axian)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F242", "institution": "Zoma Contemporary Art Center (ZAC)", "ville": "Addis-Abeba", "pays": "Éthiopie", "lat": 9.0014, "lon": 38.7469, "annee_creation": 2002, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Meskerem Assegued & Elias Sime)", "secteur_capital": "Philanthropie & Écologie", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F243", "institution": "Circle Art Gallery / Foundation", "ville": "Nairobi", "pays": "Kenya", "lat": -1.2986, "lon": 36.7836, "annee_creation": 2012, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Danda Jaroljmek & Mécènes)", "secteur_capital": "Marché de l'art & Mécénat", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F244", "institution": "Nafasi Art Space", "ville": "Dar es Salam", "pays": "Tanzanie", "lat": -6.7689, "lon": 39.2436, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Fondation culturelle & Mécènes)", "secteur_capital": "Philanthropie internationale", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F245", "institution": "32° East | Ugandan Arts Trust", "ville": "Kampala", "pays": "Ouganda", "lat": 0.2936, "lon": 32.6089, "annee_creation": 2011, "annee_ouverture": 2012, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Rocca Gutteridge & Mécènes)", "secteur_capital": "Philanthropie culturelle", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F246", "institution": "Centre d'art Waza", "ville": "Lubumbashi", "pays": "Rép. dém. du Congo", "lat": -11.6642, "lon": 27.4794, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Patrick Mudekereza & Mécènes)", "secteur_capital": "Philanthropie culturelle", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F247", "institution": "doual'art", "ville": "Douala", "pays": "Cameroun", "lat": 4.0436, "lon": 9.6889, "annee_creation": 1991, "annee_ouverture": 1995, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Marilyn Douala Bell & Didier Schaub)", "secteur_capital": "Philanthropie & Urbanisme", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F248", "institution": "Bandjoun Station", "ville": "Bandjoun", "pays": "Cameroun", "lat": 5.3756, "lon": 10.4136, "annee_creation": 2005, "annee_ouverture": 2013, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Barthélémy Toguo & Mécènes)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F249", "institution": "First Floor Gallery Harare", "ville": "Harare", "pays": "Zimbabwe", "lat": -17.8292, "lon": 31.0469, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Valerie Kabov & Marcus Gora)", "secteur_capital": "Philanthropie & Marché de l'art", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F250", "institution": "Southern Guild Foundation / Gallery", "ville": "Le Cap", "pays": "Afrique du Sud", "lat": -33.9069, "lon": 18.4236, "annee_creation": 2008, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Trevyn & Julian McGowan)", "secteur_capital": "Design & Marché de l'art", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F251", "institution": "Stevenson / Goodman Gallery Foundations", "ville": "Johannesburg", "pays": "Afrique du Sud", "lat": -26.1436, "lon": 28.0339, "annee_creation": 1966, "annee_ouverture": 2003, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Liza Essers / Mécènes)", "secteur_capital": "Marché de l'art & Philanthropie", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F252", "institution": "Fondation Kamel Lazaar (B7L9)", "ville": "Tunis (Bhar Lazreg)", "pays": "Tunisie", "lat": 36.8689, "lon": 10.2914, "annee_creation": 2005, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Kamel Lazaar)", "secteur_capital": "Banque & Finance (Swicorp)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F253", "institution": "Le Violon Bleu / Fondation", "ville": "Sidi Bou Saïd", "pays": "Tunisie", "lat": 36.8686, "lon": 10.3414, "annee_creation": 2004, "annee_ouverture": 2004, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Essia Hamdi)", "secteur_capital": "Philanthropie & Marché de l'art", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F254", "institution": "Fondation Giacometti (Institut Giacometti)", "ville": "Paris", "pays": "France", "lat": 48.8397, "lon": 2.3264, "annee_creation": 2003, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Legs Annette Giacometti)", "secteur_capital": "Droits patrimoniaux & Mécénat", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F255", "institution": "Fondation Henri Cartier-Bresson", "ville": "Paris", "pays": "France", "lat": 48.8622, "lon": 2.3619, "annee_creation": 2003, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (H. Cartier-Bresson & M. Franck)", "secteur_capital": "Photographie & Édition", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F256", "institution": "Fondation Custodia (Collection Frits Lugt)", "ville": "Paris", "pays": "France", "lat": 48.8594, "lon": 2.3178, "annee_creation": 1947, "annee_ouverture": 1953, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Frits & Jacoba Lugt)", "secteur_capital": "Philanthropie & Collection privée", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F257", "institution": "Fondation d'entreprise Hermès (La Verrière)", "ville": "Bruxelles", "pays": "Belgique", "lat": 50.8386, "lon": 4.3556, "annee_creation": 2008, "annee_ouverture": 2008, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Hermès International)", "secteur_capital": "Luxe & Mode (CAC 40)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F258", "institution": "Fondation d'entreprise Ricard / Martell", "ville": "Cognac", "pays": "France", "lat": 45.6936, "lon": -0.3289, "annee_creation": 2016, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Maison Martell / Pernod Ricard)", "secteur_capital": "Vins & Spiritueux (CAC 40)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Moyen"}, {"id": "F259", "institution": "Fondation Villa Datris", "ville": "L'Isle-sur-la-Sorgue", "pays": "France", "lat": 43.9189, "lon": 5.0514, "annee_creation": 2011, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Danièle Marcovici)", "secteur_capital": "Industrie & Emballage (RAJA)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F260", "institution": "Fondation CAB Saint-Paul-de-Vence", "ville": "Saint-Paul-de-Vence", "pays": "France", "lat": 43.6969, "lon": 7.1222, "annee_creation": 2021, "annee_ouverture": 2021, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Hubert Bonnet)", "secteur_capital": "Immobilier & Design", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F261", "institution": "Fondation Venet", "ville": "Le Muy", "pays": "France", "lat": 43.4736, "lon": 6.5669, "annee_creation": 2014, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Bernar & Diane Venet)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F262", "institution": "Fondation Hartung-Bergman", "ville": "Antibes", "pays": "France", "lat": 43.5889, "lon": 7.1056, "annee_creation": 1994, "annee_ouverture": 2022, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Hans Hartung & Anna-Eva Bergman)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F263", "institution": "Fondation Lee Ufan Arles", "ville": "Arles", "pays": "France", "lat": 43.6769, "lon": 4.6264, "annee_creation": 2022, "annee_ouverture": 2022, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Lee Ufan & Mécènes)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F264", "institution": "Fondation Manuel Rivera-Ortiz", "ville": "Arles", "pays": "France", "lat": 43.6756, "lon": 4.6253, "annee_creation": 2010, "annee_ouverture": 2015, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Manuel Rivera-Ortiz)", "secteur_capital": "Photographie & Philanthropie", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F265", "institution": "Fondation Thalie", "ville": "Bruxelles", "pays": "Belgique", "lat": 50.8222, "lon": 4.3669, "annee_creation": 2014, "annee_ouverture": 2018, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Nathalie Guiot)", "secteur_capital": "Immobilier & Philanthropie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Petit"}, {"id": "F266", "institution": "WIELS Contemporary Art Centre", "ville": "Bruxelles", "pays": "Belgique", "lat": 50.8242, "lon": 4.3256, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Association privée + Mécènes)", "secteur_capital": "Mécénat bancaire & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F267", "institution": "Kanal - Centre Pompidou (Fondation)", "ville": "Bruxelles", "pays": "Belgique", "lat": 50.8656, "lon": 4.3494, "annee_creation": 2017, "annee_ouverture": 2025, "periode_ouverture": "2020-2026", "financement_fondateur": "Mixte (Fondation Kanal + Région)", "secteur_capital": "Mécénat privé & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F268", "institution": "Fondazione Merz", "ville": "Turin", "pays": "Italie", "lat": 45.0656, "lon": 7.6436, "annee_creation": 2005, "annee_ouverture": 2005, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Mario & Marisa Merz)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F269", "institution": "Fondazione Palazzo Strozzi", "ville": "Florence", "pays": "Italie", "lat": 43.7714, "lon": 11.2519, "annee_creation": 2006, "annee_ouverture": 2006, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Partenariat public-privé Intesa)", "secteur_capital": "Banque (Intesa Sanpaolo) & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F270", "institution": "Collezione Maramotti", "ville": "Reggio d'Émilie", "pays": "Italie", "lat": 44.7036, "lon": 10.6589, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Achille Maramotti / Max Mara)", "secteur_capital": "Luxe & Mode (Max Mara)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F271", "institution": "Fondazione Querini Stampalia", "ville": "Venise", "pays": "Italie", "lat": 45.4364, "lon": 12.3414, "annee_creation": 1869, "annee_ouverture": 1869, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Comte Giovanni Querini)", "secteur_capital": "Patrimoine & Finance vénitienne", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F272", "institution": "Fondazione Emilio e Annabianca Vedova", "ville": "Venise", "pays": "Italie", "lat": 45.4306, "lon": 12.3347, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Emilio Vedova)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F273", "institution": "Fondazione Il Giardino di Daniel Spoerri", "ville": "Seggiano (Toscane)", "pays": "Italie", "lat": 42.9189, "lon": 11.5569, "annee_creation": 1997, "annee_ouverture": 1997, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Daniel Spoerri)", "secteur_capital": "Philanthropie artistique", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Petit"}, {"id": "F274", "institution": "Fundació Joan Miró", "ville": "Barcelone", "pays": "Espagne", "lat": 41.3686, "lon": 2.1603, "annee_creation": 1975, "annee_ouverture": 1975, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Fondation privée + Mairie)", "secteur_capital": "Philanthropie & Billetterie", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F275", "institution": "Fundació Antoni Tàpies", "ville": "Barcelone", "pays": "Espagne", "lat": 41.3917, "lon": 2.1639, "annee_creation": 1984, "annee_ouverture": 1990, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Antoni Tàpies + Mécènes)", "secteur_capital": "Philanthropie & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F276", "institution": "Fundació Suñol", "ville": "Barcelone", "pays": "Espagne", "lat": 41.3869, "lon": 2.1422, "annee_creation": 2002, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Josep Suñol)", "secteur_capital": "Finance & Philanthropie", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Petit"}, {"id": "F277", "institution": "Fundació Sorigué (PLANTA)", "ville": "Balaguer (Lérida)", "pays": "Espagne", "lat": 41.7636, "lon": 0.7856, "annee_creation": 1985, "annee_ouverture": 2017, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Grupo Sorigué)", "secteur_capital": "BTP, Construction & Énergie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F278", "institution": "Fundación María Cristina Masaveu Peterson", "ville": "Madrid", "pays": "Espagne", "lat": 40.4314, "lon": -3.6936, "annee_creation": 2006, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Corporación Masaveu)", "secteur_capital": "Industrie cimentière, Banque & Énergie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F279", "institution": "Camden Art Centre", "ville": "Londres", "pays": "Royaume-Uni", "lat": 51.5536, "lon": -0.1819, "annee_creation": 1965, "annee_ouverture": 1965, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Charity indépendante + Arts Council)", "secteur_capital": "Mécénat privé & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Moyen"}, {"id": "F280", "institution": "Serpentine Galleries (Serpentine Trust)", "ville": "Londres", "pays": "Royaume-Uni", "lat": 51.5047, "lon": -0.1753, "annee_creation": 1970, "annee_ouverture": 1970, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Trust privé 70 % + ACE 30 %)", "secteur_capital": "Mécénat d'entreprises & Philanthropie", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F281", "institution": "Whitechapel Gallery", "ville": "Londres", "pays": "Royaume-Uni", "lat": 51.5161, "lon": -0.0703, "annee_creation": 1901, "annee_ouverture": 1901, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Charity privée + Subventions)", "secteur_capital": "Banque (Barclays/Bloomberg) & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F282", "institution": "Delfina Foundation", "ville": "Londres", "pays": "Royaume-Uni", "lat": 51.4981, "lon": -0.1436, "annee_creation": 2007, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Delfina Entrecanales)", "secteur_capital": "Construction & Énergie (Acciona)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F283", "institution": "Gasworks", "ville": "Londres", "pays": "Royaume-Uni", "lat": 51.4836, "lon": -0.1142, "annee_creation": 1994, "annee_ouverture": 1994, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Charity indépendante + Mécènes)", "secteur_capital": "Philanthropie & Partenaires int.", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Petit"}, {"id": "F284", "institution": "Jupiter Artland", "ville": "Wilkieston (Édimbourg)", "pays": "Royaume-Uni", "lat": 55.8936, "lon": -3.4119, "annee_creation": 2009, "annee_ouverture": 2009, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Robert & Nicky Wilson)", "secteur_capital": "Finance & Immobilier", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F285", "institution": "Hauser & Wirth Somerset", "ville": "Bruton (Somerset)", "pays": "Royaume-Uni", "lat": 51.1136, "lon": -2.4419, "annee_creation": 2014, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Iwan & Manuela Wirth)", "secteur_capital": "Marché de l'art", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Grand"}, {"id": "F286", "institution": "De Pont Museum", "ville": "Tilburg", "pays": "Pays-Bas", "lat": 51.5656, "lon": 5.0772, "annee_creation": 1988, "annee_ouverture": 1992, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Jan de Pont)", "secteur_capital": "Industrie textile & Droit", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F287", "institution": "Kunsthal Rotterdam", "ville": "Rotterdam", "pays": "Pays-Bas", "lat": 51.9108, "lon": 4.4731, "annee_creation": 1992, "annee_ouverture": 1992, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (Stichting Kunsthal + Mécènes)", "secteur_capital": "Mécénat portuaire & Public", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F288", "institution": "Moco Museum (Modern Contemporary)", "ville": "Amsterdam / Barcelone", "pays": "Pays-Bas", "lat": 52.3583, "lon": 4.8814, "annee_creation": 2016, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Lionel & Kim Logchies)", "secteur_capital": "Marché de l'art & Billetterie", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F289", "institution": "Stichting Hartwig Art Foundation", "ville": "Amsterdam", "pays": "Pays-Bas", "lat": 52.3414, "lon": 4.8736, "annee_creation": 2018, "annee_ouverture": 2025, "periode_ouverture": "2020-2026", "financement_fondateur": "Privé (Beatrix Ruf / Rob Defares)", "secteur_capital": "Finance & Trading (IMC)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F290", "institution": "Fondation Beyeler / Kunsthalle Basel", "ville": "Bâle", "pays": "Suisse", "lat": 47.5536, "lon": 7.5914, "annee_creation": 1839, "annee_ouverture": 1872, "periode_ouverture": "Avant 1990", "financement_fondateur": "Mixte (Basler Kunstverein)", "secteur_capital": "Mécénat bâlois (Pharma/Banque)", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F291", "institution": "Migros Museum für Gegenwartskunst", "ville": "Zurich", "pays": "Suisse", "lat": 47.3889, "lon": 8.5247, "annee_creation": 1996, "annee_ouverture": 1996, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Pour-cent culturel Migros)", "secteur_capital": "Grande distribution (Migros)", "categorie_symbole": "Luxe_Mode", "taille_rayonnement": "Grand"}, {"id": "F292", "institution": "C/O Berlin Foundation", "ville": "Berlin", "pays": "Allemagne", "lat": 52.5069, "lon": 13.3322, "annee_creation": 2000, "annee_ouverture": 2014, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (C/O Berlin Foundation)", "secteur_capital": "Mécénat photo & Partenaires privés", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F293", "institution": "KW Institute for Contemporary Art", "ville": "Berlin", "pays": "Allemagne", "lat": 52.5264, "lon": 13.4003, "annee_creation": 1991, "annee_ouverture": 1991, "periode_ouverture": "1990-2009", "financement_fondateur": "Mixte (KUNST-WERKE BERLIN e.V.)", "secteur_capital": "Mécénat privé & Subventions", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F294", "institution": "Kindl – Centre for Contemporary Art", "ville": "Berlin", "pays": "Allemagne", "lat": 52.4814, "lon": 13.4289, "annee_creation": 2011, "annee_ouverture": 2016, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Burkhard Varnholt & Salome Grisard)", "secteur_capital": "Banque & Finance (Credit Suisse)", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Moyen"}, {"id": "F295", "institution": "Schauwerk Sindelfingen", "ville": "Sindelfingen (Stuttgart)", "pays": "Allemagne", "lat": 48.7136, "lon": 9.0139, "annee_creation": 2010, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Peter & Christiane Schaufler)", "secteur_capital": "Industrie frigorifique (Bitzer)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F296", "institution": "Museum Franz Gertsch", "ville": "Burgdorf (Berne)", "pays": "Suisse", "lat": 47.0589, "lon": 7.6214, "annee_creation": 2002, "annee_ouverture": 2002, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Willy Michel)", "secteur_capital": "Industrie médicale (Ypsomed)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F297", "institution": "Borusan Contemporary (Perili Köşk)", "ville": "Istanbul", "pays": "Turquie", "lat": 41.0914, "lon": 29.0569, "annee_creation": 2011, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Borusan Kocabıyık Foundation)", "secteur_capital": "Sidérurgie, Auto & Logistique", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}, {"id": "F298", "institution": "Pera Museum (Suna and İnan Kıraç Foundation)", "ville": "Istanbul", "pays": "Turquie", "lat": 41.0319, "lon": 28.9753, "annee_creation": 2003, "annee_ouverture": 2005, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Famille Kıraç / Koç)", "secteur_capital": "Conglomérat & Industrie", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F299", "institution": "SALT Beyoğlu / Galata", "ville": "Istanbul", "pays": "Turquie", "lat": 41.0239, "lon": 28.9736, "annee_creation": 2011, "annee_ouverture": 2011, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Garanti BBVA)", "secteur_capital": "Banque & Finance", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F300", "institution": "OMM – Odunpazarı Modern Museum", "ville": "Eskişehir", "pays": "Turquie", "lat": 39.7636, "lon": 30.5256, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Erol Tabanca)", "secteur_capital": "Construction & Immobilier (Polimeks)", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F301", "institution": "Baksı Museum", "ville": "Bayburt", "pays": "Turquie", "lat": 40.3889, "lon": 40.1536, "annee_creation": 2005, "annee_ouverture": 2010, "periode_ouverture": "2010-2019", "financement_fondateur": "Privé (Hüsamettin Koçan & Mécènes)", "secteur_capital": "Philanthropie & Culture", "categorie_symbole": "Collectionneur_Prive", "taille_rayonnement": "Moyen"}, {"id": "F302", "institution": "MoMA (The Museum of Modern Art)", "ville": "New York", "pays": "États-Unis", "lat": 40.7614, "lon": -73.9776, "annee_creation": 1929, "annee_ouverture": 1929, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Abby Aldrich Rockefeller & Mécènes)", "secteur_capital": "Pétrole, Finance & Philanthropie", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F303", "institution": "New Museum of Contemporary Art", "ville": "New York", "pays": "États-Unis", "lat": 40.7223, "lon": -73.9929, "annee_creation": 1977, "annee_ouverture": 2007, "periode_ouverture": "1990-2009", "financement_fondateur": "Privé (Marcia Tucker & Conseil privé)", "secteur_capital": "Finance & Philanthropie", "categorie_symbole": "Banque_Finance", "taille_rayonnement": "Grand"}, {"id": "F304", "institution": "The Shed", "ville": "New York", "pays": "États-Unis", "lat": 40.7536, "lon": -74.0022, "annee_creation": 2019, "annee_ouverture": 2019, "periode_ouverture": "2010-2019", "financement_fondateur": "Mixte (Bloomberg Philanthropies + Privé)", "secteur_capital": "Finance & Médias (Bloomberg)", "categorie_symbole": "Mixte_Public_Prive", "taille_rayonnement": "Grand"}, {"id": "F305", "institution": "Fondation Beyeler / Fondation Pierre Gianadda", "ville": "Martigny", "pays": "Suisse", "lat": 46.0956, "lon": 7.0714, "annee_creation": 1978, "annee_ouverture": 1978, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (Léonard Gianadda)", "secteur_capital": "Ingénierie & Immobilier", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Grand"}, {"id": "F306", "institution": "The Menil / Rothko Chapel", "ville": "Houston", "pays": "États-Unis", "lat": 29.7378, "lon": -95.3961, "annee_creation": 1964, "annee_ouverture": 1971, "periode_ouverture": "Avant 1990", "financement_fondateur": "Privé (John & Dominique de Menil)", "secteur_capital": "Pétrole & Services pétroliers", "categorie_symbole": "Industrie_Energie_Immo", "taille_rayonnement": "Moyen"}];
+const fluxData = {"type": "FeatureCollection", "name": "flux_30", "features": [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[12.3278, 45.4335], [2.3428, 48.8628]]}, "properties": {"id": "R01", "origine_nom": "Pinault Collection (Venise)", "dest_nom": "Bourse de Commerce - Pinault (Paris)", "dest_is_corpus": true, "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Collection unique de +10 000 œuvres circulant en permanence entre Venise et Paris."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[2.3318, 48.8375], [9.174, 45.4724]]}, "properties": {"id": "R02", "origine_nom": "Fondation Cartier (Paris)", "dest_nom": "Triennale Milano (Milan)", "dest_is_corpus": false, "dest_ville": "Milan, Italie", "dest_statut": "Institution partenaire / Musée", "type_relation": "Partenariat_coprod", "fleche_directionnelle": "Non", "documentation": "Partenariat pluriannuel signé en 2020 pour la coproduction d'expositions à la Triennale Milano (Viale Emilio Alemagna 6)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[9.2054, 45.4452], [12.3322, 45.4407]]}, "properties": {"id": "R03", "origine_nom": "Fondazione Prada (Milan)", "dest_nom": "Ca' Corner della Regina (Venise)", "dest_is_corpus": false, "dest_ville": "Venise, Italie", "dest_statut": "Antenne / Espace d'exposition", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Double ancrage italien articulant le siège milanais (2015) et le palais vénitien Ca' Corner della Regina (2011, Santa Croce 2215)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[5.3081, 43.8242], [-17.0581, 14.4631]]}, "properties": {"id": "R04", "origine_nom": "Fondation Blachère (Bonnieux)", "dest_nom": "Résidence de Ngaparou (Sénégal)", "dest_is_corpus": false, "dest_ville": "Ngaparou (Petite-Côte), Sénégal", "dest_statut": "Résidence d'artistes", "type_relation": "Residences_croisees", "fleche_directionnelle": "Oui", "documentation": "Transfert historique de résidences d'artistes à Ngaparou (Petite-Côte) et circulation d'expositions d'art contemporain africain."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[2.3988, 6.3585], [2.3318, 48.8375]]}, "properties": {"id": "R05", "origine_nom": "Fondation Zinsou (Cotonou)", "dest_nom": "Fondation Cartier (Paris)", "dest_is_corpus": true, "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Co-organisation d'expositions majeures et circulation d'œuvres béninoises en Europe."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-7.9519, 31.5947], [18.4227, -33.9084]]}, "properties": {"id": "R06", "origine_nom": "MACAAL (Marrakech)", "dest_nom": "Zeitz MOCAA (Le Cap)", "dest_is_corpus": true, "type_relation": "Partenariat_coprod", "fleche_directionnelle": "Non", "documentation": "Échanges d'œuvres et programmes curatoriaux Sud-Sud entre Afrique du Nord et australe."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[18.4227, -33.9084], [-0.0994, 51.5076]]}, "properties": {"id": "R07", "origine_nom": "Zeitz MOCAA (Le Cap)", "dest_nom": "Tate Modern (Londres)", "dest_is_corpus": false, "dest_ville": "Londres, Royaume-Uni", "dest_statut": "Musée public partenaire", "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Coproduction internationale de rétrospectives (William Kentridge, Tracey Rose) avec la Tate Modern (Bankside)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[55.3831, 25.3575], [-0.0994, 51.5076]]}, "properties": {"id": "R08", "origine_nom": "Sharjah Art Foundation (Sharjah)", "dest_nom": "Tate Modern (Londres)", "dest_is_corpus": false, "dest_ville": "Londres, Royaume-Uni", "dest_statut": "Musée public partenaire", "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Co-organisation de grandes rétrospectives internationales (Hassan Sharif, Ibrahim El-Salahi) avec la Tate Modern."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[55.3752, 25.3214], [-77.0867, 38.9381]]}, "properties": {"id": "R09", "origine_nom": "Barjeel Art Foundation (Sharjah)", "dest_nom": "American University Museum (Washington D.C.)", "dest_is_corpus": false, "dest_ville": "Washington D.C., États-Unis", "dest_statut": "Musée universitaire partenaire", "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Itinérance internationale des collections d'art moderne et contemporain arabe au Katzen Arts Center (Washington D.C.)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[55.3358, 25.2248], [-0.1722, 51.4966]]}, "properties": {"id": "R10", "origine_nom": "Jameel Arts Centre (Dubaï)", "dest_nom": "Victoria & Albert Museum (Londres)", "dest_is_corpus": false, "dest_ville": "Londres, Royaume-Uni", "dest_statut": "Musée public partenaire", "type_relation": "Residences_croisees", "fleche_directionnelle": "Oui", "documentation": "Prix Jameel (V&A South Kensington) et programme de résidences internationales croisées Dubaï-Londres."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-99.2047, 19.4407], [-3.694, 40.4086]]}, "properties": {"id": "R11", "origine_nom": "Fundación Jumex (Mexico)", "dest_nom": "Museo Reina Sofía (Madrid)", "dest_is_corpus": false, "dest_ville": "Madrid, Espagne", "dest_statut": "Musée public partenaire", "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Circulation des œuvres de la collection Jumex et coproduction d'expositions transatlantiques avec le Museo Nacional Centro de Arte Reina Sofía."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-44.2201, -20.1235], [7.6512, 47.5877]]}, "properties": {"id": "R12", "origine_nom": "Instituto Inhotim (Brumadinho)", "dest_nom": "Fondation Beyeler (Bâle)", "dest_is_corpus": true, "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Prêts internationaux d'œuvres monumentales d'artistes brésiliens vers l'Europe."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-46.6458, -23.5704], [2.3592, 48.8552]]}, "properties": {"id": "R13", "origine_nom": "Itaú Cultural (São Paulo)", "dest_nom": "Maison Européenne de la Photographie (Paris)", "dest_is_corpus": false, "dest_ville": "Paris, France", "dest_statut": "Institution partenaire / Musée", "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Diffusion de la photographie contemporaine brésilienne en France et en Europe (MEP, 5/7 rue de Fourcy)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.6512, 47.5877], [4.6368, 43.6716]]}, "properties": {"id": "R14", "origine_nom": "Fondation Beyeler (Bâle)", "dest_nom": "LUMA Arles (Arles)", "dest_is_corpus": true, "type_relation": "Partenariat_coprod", "fleche_directionnelle": "Non", "documentation": "Échanges d'œuvres et dialogues curatoriaux entre Bâle et Arles."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-0.1489, 51.5458], [25.979, 60.3151]]}, "properties": {"id": "R15", "origine_nom": "Zabludowicz Collection (Londres)", "dest_nom": "Résidence de Sarvisalo (Loviisa, Finlande)", "dest_is_corpus": false, "dest_ville": "Île de Sarvisalo (Loviisa), Finlande", "dest_statut": "Résidence d'artistes", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Programme annuel de résidences d'artistes et d'expositions estivales de la Zabludowicz Collection sur l'île de Sarvisalo (Loviisa)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[6.7578, 51.2331], [13.3989, 52.5112]]}, "properties": {"id": "R16", "origine_nom": "Julia Stoschek Foundation (Düsseldorf)", "dest_nom": "Julia Stoschek Foundation (Berlin)", "dest_is_corpus": false, "dest_ville": "Berlin, Allemagne", "dest_statut": "Antenne / Espace d'exposition", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Double implantation dédiée aux arts numériques et à l'image en mouvement entre Düsseldorf et Berlin (Leipziger Straße 60)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-80.1994, 25.7989], [-77.0159, 38.8768]]}, "properties": {"id": "R17", "origine_nom": "Rubell Museum (Miami)", "dest_nom": "Rubell Museum DC (Washington D.C.)", "dest_is_corpus": false, "dest_ville": "Washington D.C., États-Unis", "dest_statut": "Antenne / Musée satellite", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Extension stratégique vers la capitale fédérale américaine (65 I Street SW, Washington D.C., 2022)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[126.9992, 37.5384], [12.3582, 45.4285]]}, "properties": {"id": "R18", "origine_nom": "Leeum Museum / Samsung (Séoul)", "dest_nom": "Biennale de Venise — Pavillon coréen (Giardini)", "dest_is_corpus": false, "dest_ville": "Venise, Italie", "dest_statut": "Biennale / Pavillon national", "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Soutien structurel historique à la représentation coréenne aux Giardini della Biennale (Venise) et prêts d'œuvres majeures."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[139.7292, 35.6605], [133.9964, 34.4556]]}, "properties": {"id": "R19", "origine_nom": "Mori Art Museum (Tokyo)", "dest_nom": "Benesse House Museum (Naoshima)", "dest_is_corpus": true, "type_relation": "Partenariat_coprod", "fleche_directionnelle": "Non", "documentation": "Coopération curatoriale et prêts d'installations monumentales entre Tokyo et Naoshima."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[114.1739, 22.2975], [2.2969, 48.8644]]}, "properties": {"id": "R20", "origine_nom": "K11 Art Foundation (Hong Kong)", "dest_nom": "Palais de Tokyo (Paris)", "dest_is_corpus": false, "dest_ville": "Paris, France", "dest_statut": "Centre d'art partenaire", "type_relation": "Partenariat_coprod", "fleche_directionnelle": "Oui", "documentation": "Coproductions d'expositions d'artistes chinois émergents entre Hong Kong et le Palais de Tokyo (13 avenue du Président Wilson, Paris)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[116.4956, 39.9844], [121.4677, 31.2441]]}, "properties": {"id": "R21", "origine_nom": "UCCA Center for Contemporary Art (Pékin)", "dest_nom": "UCCA Edge (Shanghai)", "dest_is_corpus": false, "dest_ville": "Shanghai, Chine", "dest_statut": "Antenne / Musée satellite", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Déploiement multi-sites du réseau UCCA entre Pékin (798 Art District) et Shanghai (UCCA Edge, 88 Xizang North Road, Jing'an)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[90.4078, 23.7925], [77.2625, 28.5503]]}, "properties": {"id": "R22", "origine_nom": "Samdani Art Foundation (Dacca)", "dest_nom": "Kiran Nadar Museum of Art (New Delhi)", "dest_is_corpus": true, "type_relation": "Partenariat_coprod", "fleche_directionnelle": "Non", "documentation": "Circulations curatoriales et prêts d'œuvres sud-asiatiques entre le Bangladesh et l'Inde."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[51.4256, 25.3119], [2.3572, 48.8489]]}, "properties": {"id": "R23", "origine_nom": "Mathaf / Qatar Foundation (Doha)", "dest_nom": "Institut du monde arabe (Paris)", "dest_is_corpus": false, "dest_ville": "Paris, France", "dest_statut": "Institution partenaire / Musée", "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Prêts majeurs et expositions itinérantes de collections modernes et contemporaines arabes à l'Institut du monde arabe (1 rue des Fossés-Saint-Bernard, Paris)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[35.9256, 31.9547], [35.5336, 33.8986]]}, "properties": {"id": "R24", "origine_nom": "Darat al Funun (Amman)", "dest_nom": "Ashkal Alwan (Beyrouth)", "dest_is_corpus": true, "type_relation": "Residences_croisees", "fleche_directionnelle": "Non", "documentation": "Réseaux indépendants de résidences, de recherche et d'archives au Machrek."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-17.4669, 14.6961], [-0.8422, 9.4036]]}, "properties": {"id": "R25", "origine_nom": "Raw Material Company (Dakar)", "dest_nom": "Savannah Centre for Contemporary Art (Tamale)", "dest_is_corpus": true, "type_relation": "Residences_croisees", "fleche_directionnelle": "Non", "documentation": "Échanges panafricains de résidences, pédagogie critique et mobilité d'artistes."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[47.5256, -18.9136], [2.3586, 48.8558]]}, "properties": {"id": "R26", "origine_nom": "Fondation H (Antananarivo)", "dest_nom": "Espace Fondation H (Paris)", "dest_is_corpus": false, "dest_ville": "Paris, France", "dest_statut": "Antenne / Espace d'exposition", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Double espace d'exposition reliant Madagascar (Antananarivo) et Paris (7 rue Geoffroy-l'Asnier, Le Marais) pour le soutien aux scènes africaines."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-73.959, 40.783], [-2.9339, 43.2686]]}, "properties": {"id": "R27", "origine_nom": "Guggenheim Foundation (New York)", "dest_nom": "Guggenheim Museum Bilbao (Bilbao)", "dest_is_corpus": false, "dest_ville": "Bilbao, Espagne", "dest_statut": "Antenne / Musée franchisé", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Modèle pionnier de franchise et de réseau muséal transnational entre la Solomon R. Guggenheim Foundation (New York) et Bilbao (Abandoibarra Etorb. 2)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[16.3736, 48.2089], [12.3497, 45.4353]]}, "properties": {"id": "R28", "origine_nom": "TBA21 (Vienne)", "dest_nom": "Ocean Space — TBA21–Academy (Venise)", "dest_is_corpus": false, "dest_ville": "Venise, Italie", "dest_statut": "Antenne / Espace d'exposition", "type_relation": "Multi_sites", "fleche_directionnelle": "Non", "documentation": "Réseau transnational articulant le siège de Thyssen-Bornemisza Art Contemporary (Vienne) et l'ambassade des océans Ocean Space (Chiesa di San Lorenzo, Venise)."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-46.6559, -23.5614], [-58.4034, -34.5768]]}, "properties": {"id": "R29", "origine_nom": "MASP (São Paulo)", "dest_nom": "MALBA (Buenos Aires)", "dest_is_corpus": true, "type_relation": "Itinerance_prets", "fleche_directionnelle": "Non", "documentation": "Circulations sud-américaines d'expositions historiques et contemporaines."}}, {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[147.2614, -42.8128], [106.7681, -6.1911]]}, "properties": {"id": "R30", "origine_nom": "Mona (Hobart)", "dest_nom": "Museum MACAN (Jakarta)", "dest_is_corpus": true, "type_relation": "Itinerance_prets", "fleche_directionnelle": "Oui", "documentation": "Prêts internationaux et dialogues curatoriaux entre l'Océanie et l'Asie du Sud-Est."}}]};
+
+const map = L.map('map', {
+  center: [22, 14],
+  zoom: 2,
+  minZoom: 2,
+  worldCopyJump: true
+});
+
+const basemaps = {
+  osm_gray: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 18,
+    className: 'basemap-editorial'
+  }),
+  osm_std: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 18
+  }),
+  esri_gray: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 16
+  })
+};
+
+let currentBasemap = basemaps.osm_gray.addTo(map);
+
+function switchBasemap(key) {
+  if (currentBasemap) map.removeLayer(currentBasemap);
+  currentBasemap = basemaps[key] || basemaps.osm_gray;
+  currentBasemap.addTo(map);
+}
+
+const periodColors = {
+  "Avant 1990": "#1B365D",
+  "1990-2009": "#2B6CB0",
+  "2010-2019": "#DD6B20",
+  "2020-2026": "#C53030"
+};
+
+const sizeMap = {
+  "Grand": 16,
+  "Moyen": 12,
+  "Petit": 9
+};
+
+function createMarkerSVG(period, category, sizeName) {
+  const color = periodColors[period] || "#1B365D";
+  const s = sizeMap[sizeName] || 12;
+  const half = s / 2;
+  let shape = "";
+
+  if (category === "Luxe_Mode") {
+    shape = `<circle cx="${half}" cy="${half}" r="${half - 1.4}" fill="${color}" stroke="#ffffff" stroke-width="1.3"/>`;
+  } else if (category === "Banque_Finance") {
+    shape = `<rect x="1.4" y="1.4" width="${s - 2.8}" height="${s - 2.8}" fill="${color}" stroke="#ffffff" stroke-width="1.3"/>`;
+  } else if (category === "Industrie_Energie_Immo") {
+    shape = `<polygon points="${half},1 ${s - 1},${s - 1.4} 1,${s - 1.4}" fill="${color}" stroke="#ffffff" stroke-width="1.2"/>`;
+  } else if (category === "Collectionneur_Prive") {
+    shape = `<polygon points="${half},1 ${s - 1},${half} ${half},${s - 1} 1,${half}" fill="${color}" stroke="#ffffff" stroke-width="1.2"/>`;
+  } else {
+    shape = `<circle cx="${half}" cy="${half}" r="${half - 1.8}" fill="#ffffff" stroke="${color}" stroke-width="2.6"/>`;
+  }
+
+  return L.divIcon({
+    className: 'custom-pin',
+    html: `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="overflow:visible; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.38));">${shape}</svg>`,
+    iconSize: [s, s],
+    iconAnchor: [half, half]
+  });
+}
+
+let pointsLayer = L.layerGroup().addTo(map);
+let fluxLayer = L.layerGroup().addTo(map);
+let markerById = {};
+
+function getCheckedValues(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)).map(cb => cb.value);
+}
+
+function drawArrowhead(latlng1, latlng2, color) {
+  const p1 = map.latLngToLayerPoint(latlng1);
+  const p2 = map.latLngToLayerPoint(latlng2);
+  const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+  const midLat = (latlng1[0] + latlng2[0]) / 2;
+  const midLng = (latlng1[1] + latlng2[1]) / 2;
+
+  return L.marker([midLat, midLng], {
+    interactive: false,
+    icon: L.divIcon({
+      className: 'arrow-icon',
+      html: `<div style="transform: rotate(${angle}deg); color:${color}; font-size:12px; font-weight:bold; line-height:1;">&#9658;</div>`,
+      iconSize: [12, 12],
+      iconAnchor: [6, 6]
+    })
+  });
+}
+
+function focusInstitution(id) {
+  const entry = markerById[id];
+  if (!entry) return;
+  map.setView(entry.latlng, Math.max(map.getZoom(), 6));
+  entry.marker.openPopup();
+}
+
+function resetAllFilters() {
+  document.getElementById('search-input').value = '';
+  document.querySelectorAll('aside.sidebar input[type="checkbox"]').forEach(cb => cb.checked = true);
+  updateMap();
+}
+
+function updateMap() {
+  pointsLayer.clearLayers();
+  fluxLayer.clearLayers();
+  markerById = {};
+
+  const activePeriods = getCheckedValues('filter-period');
+  const activeSectors = getCheckedValues('filter-sector');
+  const activeSizes = getCheckedValues('filter-size');
+  const activeFlux = getCheckedValues('filter-flux');
+  const query = document.getElementById('search-input').value.trim().toLowerCase();
+
+  let visibleFlux = 0;
+
+  // Render Flux & dedicated destination target nodes
+  const targetNodesMap = new Map();
+
+  fluxData.features.forEach(feat => {
+    const p = feat.properties;
+    if (!activeFlux.includes(p.type_relation)) return;
+    if (query) {
+      const hay = `${p.id} ${p.origine_nom} ${p.dest_nom} ${p.dest_ville || ''} ${p.dest_statut || ''} ${p.documentation}`.toLowerCase();
+      if (!hay.includes(query)) return;
+    }
+    visibleFlux++;
+
+    const c1 = [feat.geometry.coordinates[0][1], feat.geometry.coordinates[0][0]];
+    const c2 = [feat.geometry.coordinates[1][1], feat.geometry.coordinates[1][0]];
+
+    let style = { color: "#1a1c1e", weight: 2.0, opacity: 0.78 };
+    if (p.type_relation === "Itinerance_prets") {
+      style = { color: "#b83227", weight: 1.8, opacity: 0.82 };
+    } else if (p.type_relation === "Residences_croisees") {
+      style = { color: "#2b6cb0", weight: 1.8, dashArray: "6, 5", opacity: 0.85 };
+    } else if (p.type_relation === "Partenariat_coprod") {
+      style = { color: "#2f855a", weight: 2.0, dashArray: "2, 5", opacity: 0.85 };
+    }
+
+    const line = L.polyline([c1, c2], style);
+    line.bindPopup(`
+      <div class="popup-card">
+        <span class="badge" style="background:${style.color}">${p.id} · ${p.type_relation.replace('_', ' ')}</span>
+        <h4>${p.origine_nom} &rarr; ${p.dest_nom}</h4>
+        <p>${p.documentation}</p>
+      </div>
+    `);
+    fluxLayer.addLayer(line);
+
+    if (p.fleche_directionnelle === "Oui") {
+      fluxLayer.addLayer(drawArrowhead(c1, c2, style.color));
+    }
+
+    if (p.dest_is_corpus === false) {
+      const key = `${c2[0].toFixed(4)},${c2[1].toFixed(4)}`;
+      if (!targetNodesMap.has(key)) {
+        targetNodesMap.set(key, {
+          latlng: c2,
+          nom: p.dest_nom,
+          statut: p.dest_statut || "Lieu partenaire / antenne",
+          ville: p.dest_ville || "",
+          color: style.color,
+          fluxList: []
+        });
+      }
+      targetNodesMap.get(key).fluxList.push(`${p.id} (${p.origine_nom})`);
+    }
+  });
+
+  targetNodesMap.forEach(node => {
+    const targetIcon = L.divIcon({
+      className: 'custom-target-pin',
+      html: `<svg width="11" height="11" viewBox="0 0 11 11" style="overflow:visible; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.32));">
+        <circle cx="5.5" cy="5.5" r="4.1" fill="#ffffff" stroke="${node.color}" stroke-width="1.7"/>
+        <circle cx="5.5" cy="5.5" r="1.4" fill="${node.color}"/>
+      </svg>`,
+      iconSize: [11, 11],
+      iconAnchor: [5.5, 5.5]
+    });
+
+    const targetMarker = L.marker(node.latlng, { icon: targetIcon, zIndexOffset: 250 });
+    targetMarker.bindPopup(`
+      <div class="popup-card">
+        <span class="badge" style="background:#4a5568">Cible de flux · ${node.statut}</span>
+        <h4>${node.nom}</h4>
+        ${node.ville ? `<p><strong>Localisation :</strong> ${node.ville}</p>` : ''}
+        <p><strong>Flux associé(s) :</strong> ${node.fluxList.join(' ; ')}</p>
+      </div>
+    `);
+    fluxLayer.addLayer(targetMarker);
+  });
+
+  // Render Points & build Directory
+  const filteredPoints = [];
+  const countriesSet = new Set();
+
+  foundationsList.forEach(p => {
+    if (!activePeriods.includes(p.periode_ouverture)) return;
+    if (!activeSectors.includes(p.categorie_symbole)) return;
+    if (!activeSizes.includes(p.taille_rayonnement)) return;
+    if (query) {
+      const hay = `${p.id} ${p.institution} ${p.ville} ${p.pays} ${p.financement_fondateur} ${p.secteur_capital}`.toLowerCase();
+      if (!hay.includes(query)) return;
+    }
+
+    filteredPoints.push(p);
+    countriesSet.add(p.pays);
+
+    // Micro-décalage visuel uniquement à faible zoom pour les lieux mitoyens (même complexe/quartier)
+    let displayLat = p.lat;
+    let displayLon = p.lon;
+    const z = map.getZoom();
+    if (z < 14) {
+      const sameCluster = filteredPoints.filter(other =>
+        other.id !== p.id &&
+        Math.hypot(other.lat - p.lat, other.lon - p.lon) < 0.0035
+      );
+      if (sameCluster.length > 0) {
+        const allInCluster = [p, ...sameCluster].sort((a, b) => a.id.localeCompare(b.id));
+        const idx = allInCluster.findIndex(item => item.id === p.id);
+        const angle = (2 * Math.PI * idx) / allInCluster.length;
+        const radius = 0.0022 * Math.pow(2, Math.max(0, 11 - z) * 0.45);
+        displayLat += Math.sin(angle) * radius;
+        displayLon += Math.cos(angle) * radius;
+      }
+    }
+
+    const latlng = [displayLat, displayLon];
+    const exactLatLng = [p.lat, p.lon];
+    const marker = L.marker(latlng, {
+      icon: createMarkerSVG(p.periode_ouverture, p.categorie_symbole, p.taille_rayonnement)
+    });
+
+    const badgeColor = periodColors[p.periode_ouverture] || "#1B365D";
+    marker.bindPopup(`
+      <div class="popup-card">
+        <span class="badge" style="background:${badgeColor}">${p.id} · Ouverture : ${p.annee_ouverture} (Création : ${p.annee_creation})</span>
+        <h4>${p.institution}</h4>
+        <p><strong>Localisation :</strong> ${p.ville}, ${p.pays}</p>
+        <p><strong>Coordonnées WGS84 :</strong> ${p.lat.toFixed(4)}°, ${p.lon.toFixed(4)}°</p>
+        <p><strong>Financement :</strong> ${p.financement_fondateur}</p>
+        <p><strong>Secteur du capital :</strong> ${p.secteur_capital}</p>
+        <p><strong>Rayonnement :</strong> ${p.taille_rayonnement}</p>
+      </div>
+    `);
+    pointsLayer.addLayer(marker);
+    markerById[p.id] = { marker, latlng: exactLatLng };
+  });
+
+  document.getElementById('count-points').textContent = filteredPoints.length;
+  document.getElementById('count-countries').textContent = countriesSet.size;
+  document.getElementById('count-flux').textContent = visibleFlux;
+  document.getElementById('dir-count').textContent = filteredPoints.length;
+
+  // Render Directory list
+  const dirContainer = document.getElementById('directory-list');
+  dirContainer.innerHTML = filteredPoints.map(p => `
+    <div class="dir-item" onclick="focusInstitution('${p.id}')">
+      <div class="dir-title"><span style="color:var(--accent);">${p.id}</span> · ${p.institution}</div>
+      <div class="dir-meta">${p.ville}, ${p.pays} · Ouv. ${p.annee_ouverture} · ${p.secteur_capital}</div>
+    </div>
+  `).join('');
+}
+
+function switchTab(tabId, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+}
+
+function zoomPreset(zone, btn) {
+  document.querySelectorAll('.header-actions .btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (zone === 'world') map.setView([22, 14], 2);
+  if (zone === 'europe') map.setView([47.5, 7.5], 5);
+  if (zone === 'americas') map.setView([12.0, -72.0], 3);
+  if (zone === 'asia') map.setView([24.0, 118.0], 4);
+  if (zone === 'gulf') map.setView([25.2, 53.0], 6);
+  if (zone === 'africa') map.setView([-2.0, 18.0], 3);
+}
+
+
+const countryGeoData = {
+  "États-Unis": { iso3: "USA", gdp2025: 90027, share2025: 44, sales2025B: 26.0, yoy2025: "+5 %", bill2025: 902, billNote: "902 (citoyenneté Forbes 2025)", privMuseums2023: 59, musePer100B: "6,5" },
+  "Royaume-Uni": { iso3: "GBR", gdp2025: 57602, share2025: 18, sales2025B: 10.5, yoy2025: "+2 %", bill2025: 55, billNote: "55 (10e rang Forbes 2025)", privMuseums2023: "≤ 9", musePer100B: "≤ 16" },
+  "Chine": { iso3: "CHN", gdp2025: 13862, share2025: 14, sales2025B: 8.5, yoy2025: "+1 %", bill2025: 450, billNote: "450 hors Hong Kong (66) ; 516 regroupés", privMuseums2023: 28, musePer100B: "6,2" },
+  "France": { iso3: "FRA", gdp2025: 48986, share2025: 8, sales2025B: 4.5, yoy2025: "+9 % (UE : ~8,4 Mds $, +3 %)", bill2025: 52, billNote: "52 (Forbes France / AFP avr. 2025)", privMuseums2023: 19, musePer100B: "37" },
+  "Allemagne": { iso3: "DEU", gdp2025: 60496, share2025: null, sales2025B: null, yoy2025: "-10 % (part ND)", bill2025: 171, billNote: "171", privMuseums2023: 60, musePer100B: "35" },
+  "Suisse": { iso3: "CHE", gdp2025: 114769, share2025: null, sales2025B: null, yoy2025: "+13 % (part ND)", bill2025: null, billNote: "ND (≤ 55, hors top 10)", privMuseums2023: 11, musePer100B: "—" },
+  "Italie": { iso3: "ITA", gdp2025: 43309, share2025: null, sales2025B: null, yoy2025: "-2 % (part ND)", bill2025: 74, billNote: "74", privMuseums2023: 30, musePer100B: "41" },
+  "Hong Kong": { iso3: "HKG", gdp2025: null, share2025: null, sales2025B: null, yoy2025: "Distingué de la Chine continentale", bill2025: 66, billNote: "66 (distingué de la Chine)", privMuseums2023: "ND", musePer100B: "—" },
+  "Japon": { iso3: "JPN", gdp2025: null, share2025: null, sales2025B: null, yoy2025: "-1 %", bill2025: null, billNote: "ND dans le dossier", privMuseums2023: 10, musePer100B: "—" },
+  "Corée du Sud": { iso3: "KOR", gdp2025: null, share2025: null, sales2025B: null, yoy2025: "+6 %", bill2025: null, billNote: "ND dans le dossier", privMuseums2023: 50, musePer100B: "—" },
+  "Espagne": { iso3: "ESP", gdp2025: null, share2025: null, sales2025B: null, yoy2025: "+6 %", bill2025: null, billNote: "ND dans le dossier", privMuseums2023: 21, musePer100B: "—" },
+  "Autriche": { iso3: "AUT", gdp2025: null, share2025: null, sales2025B: null, yoy2025: "+13 %", bill2025: null, billNote: "ND dans le dossier", privMuseums2023: "ND", musePer100B: "—" },
+  "Belgique": { iso3: "BEL", gdp2025: null, share2025: null, sales2025B: null, yoy2025: "ND", bill2025: null, billNote: "ND dans le dossier", privMuseums2023: 11, musePer100B: "—" },
+  "Inde": { iso3: "IND", gdp2025: null, share2025: null, sales2025B: null, yoy2025: "ND", bill2025: 205, billNote: "205 (hors panel Carte 2)", privMuseums2023: "ND", musePer100B: "—" }
+};
+
+const isoToFrenchCountry = {
+  "USA": "États-Unis", "GBR": "Royaume-Uni", "CHN": "Chine", "FRA": "France",
+  "DEU": "Allemagne", "CHE": "Suisse", "ITA": "Italie", "HKG": "Hong Kong",
+  "JPN": "Japon", "KOR": "Corée du Sud", "ESP": "Espagne", "AUT": "Autriche",
+  "BEL": "Belgique", "IND": "Inde"
+};
+
+let choroplethMode = 'none';
+let worldGeoJsonCache = null;
+let choroplethLayer = null;
+
+function matchCountryRecord(feature) {
+  const props = feature.properties || {};
+  const candidates = [
+    props["ISO3166-1-Alpha-3"], props.ISO_A3, props.iso_a3, props.adm0_a3, props.id
+  ].filter(Boolean).map(s => String(s).toUpperCase());
+
+  for (const code of candidates) {
+    if (isoToFrenchCountry[code]) {
+      const frName = isoToFrenchCountry[code];
+      return { name: frName, data: countryGeoData[frName] };
+    }
+  }
+  const rawName = String(props.name || props.ADMIN || props.NAME || "").toLowerCase();
+  const enMap = {
+    "united states": "États-Unis", "united states of america": "États-Unis",
+    "united kingdom": "Royaume-Uni", "china": "Chine", "france": "France",
+    "germany": "Allemagne", "switzerland": "Suisse", "italy": "Italie",
+    "hong kong": "Hong Kong", "japan": "Japon", "south korea": "Corée du Sud",
+    "korea, republic of": "Corée du Sud", "spain": "Espagne", "austria": "Autriche",
+    "belgium": "Belgique", "india": "Inde"
+  };
+  if (enMap[rawName]) {
+    const frName = enMap[rawName];
+    return { name: frName, data: countryGeoData[frName] };
+  }
+  return null;
+}
+
+function getChoroplethColor(rec) {
+  if (!rec || !rec.data) return "rgba(226, 232, 240, 0.25)";
+  const d = rec.data;
+  if (choroplethMode === 'gdp') {
+    if (d.gdp2025 == null) return "rgba(203, 213, 225, 0.35)";
+    if (d.gdp2025 >= 100000) return "rgba(30, 58, 138, 0.62)";
+    if (d.gdp2025 >= 75000)  return "rgba(37, 99, 235, 0.56)";
+    if (d.gdp2025 >= 55000)  return "rgba(96, 165, 250, 0.52)";
+    if (d.gdp2025 >= 35000)  return "rgba(191, 219, 254, 0.52)";
+    return "rgba(224, 242, 254, 0.55)";
+  }
+  if (choroplethMode === 'art_share') {
+    if (d.share2025 == null) return "rgba(203, 213, 225, 0.32)";
+    if (d.share2025 >= 30) return "rgba(127, 29, 29, 0.64)";
+    if (d.share2025 >= 15) return "rgba(194, 65, 12, 0.58)";
+    if (d.share2025 >= 10) return "rgba(245, 158, 11, 0.55)";
+    return "rgba(252, 211, 77, 0.52)";
+  }
+  if (choroplethMode === 'billionaires') {
+    if (d.bill2025 == null) return "rgba(203, 213, 225, 0.32)";
+    if (d.bill2025 >= 500) return "rgba(15, 23, 42, 0.62)";
+    if (d.bill2025 >= 300) return "rgba(51, 65, 85, 0.56)";
+    if (d.bill2025 >= 150) return "rgba(100, 116, 139, 0.52)";
+    if (d.bill2025 >= 60)  return "rgba(148, 163, 184, 0.48)";
+    return "rgba(203, 213, 225, 0.52)";
+  }
+  return "rgba(226, 232, 240, 0.25)";
+}
+
+function updateChoroplethLegend() {
+  const leg = document.getElementById('choropleth-legend');
+  if (choroplethMode === 'none') {
+    leg.style.display = 'none';
+    return;
+  }
+  leg.style.display = 'block';
+  if (choroplethMode === 'gdp') {
+    leg.innerHTML = `
+      <div><strong>PIB / hab. 2025 (Banque mondiale, $ courants)</strong></div>
+      <div class="choropleth-scale">
+        <span style="background:rgba(224,242,254,0.8)"></span>
+        <span style="background:rgba(191,219,254,0.85)"></span>
+        <span style="background:rgba(96,165,250,0.85)"></span>
+        <span style="background:rgba(37,99,235,0.85)"></span>
+        <span style="background:rgba(30,58,138,0.9)"></span>
+      </div>
+      <div class="choropleth-labels"><span>&lt; 35k $ (Chine : 13 862 $)</span><span>60k $</span><span>114 769 $ (CH)</span></div>
+      <div class="choropleth-note">Moyenne nationale (NY.GDP.PCAP.CD), non une concentration de fortunes. Gris clair = ND dans le panel Carte 2.</div>
+    `;
+  } else if (choroplethMode === 'art_share') {
+    leg.innerHTML = `
+      <div><strong>Part marché mondial de l'art 2025 (Art Basel &amp; UBS)</strong></div>
+      <div class="choropleth-scale">
+        <span style="background:rgba(252,211,77,0.8)"></span>
+        <span style="background:rgba(245,158,11,0.85)"></span>
+        <span style="background:rgba(194,65,12,0.85)"></span>
+        <span style="background:rgba(127,29,29,0.9)"></span>
+      </div>
+      <div class="choropleth-labels"><span>France 8 % (4,5 Mds)</span><span>Chine 14 %</span><span>R.-U. 18 %</span><span>É.-U. 44 %</span></div>
+      <div class="choropleth-note">Ventes mondiales 2025 : ~59,6 Mds $ (+4 %). Les 3 premiers = 76 % ; avec la France = 84 %.</div>
+    `;
+  } else if (choroplethMode === 'billionaires') {
+    leg.innerHTML = `
+      <div><strong>Milliardaires par citoyenneté (Forbes 2025, 7 mars 2025)</strong></div>
+      <div class="choropleth-scale">
+        <span style="background:rgba(203,213,225,0.8)"></span>
+        <span style="background:rgba(148,163,184,0.85)"></span>
+        <span style="background:rgba(100,116,139,0.85)"></span>
+        <span style="background:rgba(51,65,85,0.88)"></span>
+        <span style="background:rgba(15,23,42,0.92)"></span>
+      </div>
+      <div class="choropleth-labels"><span>~50–66</span><span>171 (DE)</span><span>450 (CN)</span><span>902 (US)</span></div>
+      <div class="choropleth-note">Citoyenneté ≠ résidence ; Suisse = ND (≤ 55, hors top 10). Ne mesure pas le mécénat effectif.</div>
+    `;
+  }
+}
+
+async function ensureWorldGeoJson() {
+  if (worldGeoJsonCache) return worldGeoJsonCache;
+  const statusEl = document.getElementById('choropleth-status');
+  const endpoints = [
+    "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson",
+    "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_110m_admin_0_countries.geojson"
+  ];
+  for (const url of endpoints) {
+    try {
+      const resp = await fetch(url);
+      if (resp.ok) {
+        worldGeoJsonCache = await resp.json();
+        if (statusEl) statusEl.textContent = "Contours pays chargés — cliquez sur un pays pour sa fiche croisée.";
+        return worldGeoJsonCache;
+      }
+    } catch (e) { /* try next */ }
+  }
+  if (statusEl) statusEl.textContent = "Contours pays indisponibles hors ligne ; points et flux actifs.";
+  return null;
+}
+
+async function renderChoropleth() {
+  if (choroplethLayer) {
+    map.removeLayer(choroplethLayer);
+    choroplethLayer = null;
+  }
+  updateChoroplethLegend();
+  if (choroplethMode === 'none') return;
+
+  const geo = await ensureWorldGeoJson();
+  if (!geo || choroplethMode === 'none') return;
+
+  choroplethLayer = L.geoJSON(geo, {
+    style: function(feature) {
+      const rec = matchCountryRecord(feature);
+      return {
+        fillColor: getChoroplethColor(rec),
+        weight: rec ? 1.1 : 0.6,
+        opacity: 0.75,
+        color: rec ? '#334155' : '#94a3b8',
+        fillOpacity: 1
+      };
+    },
+    onEachFeature: function(feature, layer) {
+      const rec = matchCountryRecord(feature);
+      if (!rec) return;
+      const d = rec.data;
+      const corpusCount = foundationsList.filter(x => x.pays === rec.name).length;
+      layer.on('click', function(e) {
+        const html = `
+          <div class="popup-card">
+            <span class="badge" style="background:var(--accent)">Carte 2 · Contexte territorial</span>
+            <h4>${rec.name}</h4>
+            <p><strong>Institutions dans ce corpus :</strong> ${corpusCount}</p>
+            <p><strong>PIB / hab. 2025 (Banque mondiale) :</strong> ${d.gdp2025 != null ? d.gdp2025.toLocaleString('fr-FR') + ' $' : 'ND'}</p>
+            <p><strong>Part marché de l'art 2025 :</strong> ${d.share2025 != null ? d.share2025 + ' % (~' + d.sales2025B + ' Mds $)' : 'ND'} · <em>Var. : ${d.yoy2025}</em></p>
+            <p><strong>Milliardaires Forbes 2025 :</strong> ${d.billNote}</p>
+            <p><strong>Musées privés (Larry's List / UvA 2023) :</strong> ${d.privMuseums2023} (ratio /100 mill. : ${d.musePer100B})</p>
+          </div>
+        `;
+        L.popup().setLatLng(e.latlng).setContent(html).openOn(map);
+      });
+    }
+  }).addTo(map);
+  choroplethLayer.bringToBack();
+}
+
+function setChoroplethMode(mode) {
+  choroplethMode = mode;
+  renderChoropleth();
+}
+
+map.on('zoomend', updateMap);
+updateMap();
+</script>
+</body>
+</html>
